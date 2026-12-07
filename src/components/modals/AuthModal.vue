@@ -1,0 +1,261 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+
+defineProps<{
+  isOpen: boolean
+}>()
+
+const emit = defineEmits<{
+  (e: 'close'): void
+  (e: 'auth-success', userData: { name: string; email: string }): void
+}>()
+
+// Переключатель режима: 'login' (Вход) или 'register' (Регистрация)
+const mode = ref<'login' | 'register'>('login')
+
+const name = ref('')
+const email = ref('')
+const password = ref('')
+const errorMessage = ref('')
+
+const switchMode = (newMode: 'login' | 'register') => {
+  mode.value = newMode
+  errorMessage.value = ''
+}
+
+const handleSubmit = () => {
+  errorMessage.value = ''
+
+  if (!email.value.trim() || !password.value.trim()) {
+    errorMessage.value = 'Пожалуйста, заполните почту и пароль'
+    return
+  }
+
+  if (mode.value === 'register' && !name.value.trim()) {
+    errorMessage.value = 'Укажите ваше имя для регистрации'
+    return
+  }
+
+  // Имитация успешного входа для прототипа
+  const userName = name.value.trim() || email.value.split('@')[0] || 'Пользователь'
+  emit('auth-success', { name: userName, email: email.value.trim() })
+
+  // Очищаем поля и закрываем окно
+  name.value = ''
+  email.value = ''
+  password.value = ''
+  emit('close')
+}
+</script>
+
+<template>
+  <Teleport to="body">
+    <div v-if="isOpen" class="modal-backdrop" @click.self="emit('close')">
+      <div class="modal-window" role="dialog" aria-modal="true">
+        <button type="button" class="close-btn" aria-label="Закрыть" @click="emit('close')">
+          ✕
+        </button>
+
+        <!-- Переключатель вкладок Вход / Регистрация -->
+        <div class="auth-tabs">
+          <button
+            type="button"
+            class="tab-btn"
+            :class="{ active: mode === 'login' }"
+            @click="switchMode('login')"
+          >
+            Вход
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            :class="{ active: mode === 'register' }"
+            @click="switchMode('register')"
+          >
+            Регистрация
+          </button>
+        </div>
+
+        <h3 class="modal-title">
+          {{ mode === 'login' ? 'Вход в Переменку' : 'Создание аккаунта' }}
+        </h3>
+
+        <form class="auth-form" @submit.prevent="handleSubmit">
+          <!-- Поле имени показываем только при регистрации -->
+          <div v-if="mode === 'register'" class="form-group">
+            <label for="auth-name">Имя</label>
+            <input
+              id="auth-name"
+              v-model="name"
+              type="text"
+              placeholder="Введите ваше имя"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-email">Электронная почта</label>
+            <input
+              id="auth-email"
+              v-model="email"
+              type="email"
+              placeholder="example@mail.ru"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-password">Пароль</label>
+            <input
+              id="auth-password"
+              v-model="password"
+              type="password"
+              placeholder="••••••••"
+            />
+          </div>
+
+          <p v-if="errorMessage" class="error-text">
+            {{ errorMessage }}
+          </p>
+
+          <button type="submit" class="submit-btn">
+            {{ mode === 'login' ? 'Войти' : 'Зарегистрироваться' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </Teleport>
+</template>
+
+<style scoped>
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(17, 24, 39, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.modal-window {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 32px 28px;
+  background-color: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+}
+
+.close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background-color: #f3f4f6;
+  color: #374151;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.close-btn:hover {
+  background-color: #e5e7eb;
+}
+
+/* Вкладки Вход / Регистрация */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 20px;
+  background-color: #f3f4f6;
+  border-radius: 999px;
+}
+
+.tab-btn {
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #6b7280;
+  background: none;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tab-btn.active {
+  background-color: #ffffff;
+  color: #111827;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.modal-title {
+  margin: 0 0 20px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+  text-align: center;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.form-group input {
+  padding: 11px 14px;
+  font-size: 15px;
+  color: #111827;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.form-group input:focus {
+  border-color: #111827;
+}
+
+.error-text {
+  margin: 0;
+  font-size: 13px;
+  color: #dc2626;
+  text-align: center;
+}
+
+.submit-btn {
+  margin-top: 6px;
+  padding: 13px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #111827;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.submit-btn:hover {
+  background-color: #374151;
+}
+</style>
