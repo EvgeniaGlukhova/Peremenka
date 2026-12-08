@@ -5,7 +5,6 @@ import {
   User,
   Calendar,
   BookOpen,
-  Heart,
   Settings,
   LogOut,
   ChevronLeft,
@@ -60,11 +59,6 @@ const handleLogout = () => {
         <RouterLink to="/app/articles" class="nav-item" title="Статьи">
           <BookOpen :size="18" />
           <span v-if="!isSidebarCollapsed">Статьи</span>
-        </RouterLink>
-
-        <RouterLink to="/app/favorites" class="nav-item" title="Избранное">
-          <Heart :size="18" />
-          <span v-if="!isSidebarCollapsed">Избранное</span>
         </RouterLink>
 
         <RouterLink to="/app/settings" class="nav-item" title="Настройки">

@@ -1,22 +1,13 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import {
-  Search,
-  ChevronLeft,
-  ChevronRight,
-  Play,
-  Sparkles,
-  Brain,
-  HeartPulse,
-  Compass,
-  Coffee
-} from 'lucide-vue-next'
+import { Search, ChevronLeft, ChevronRight, Play, Heart } from 'lucide-vue-next'
 import ContentPreviewModal, { type ContentItem } from '@/components/modals/ContentPreviewModal.vue'
 
-// Поисковый запрос
+// Режим просмотра: 'all' (Все материалы) или 'favorites' (Избранное)
+const activeMode = ref<'all' | 'favorites'>('all')
 const searchQuery = ref('')
 
-// 2. Карточки упражнений (первый ряд слайдера как Recent Search на референсе)
+// 1. Карточки упражнений
 const exerciseCards: ContentItem[] = [
   {
     id: 101,
@@ -60,7 +51,7 @@ const exerciseCards: ContentItem[] = [
   }
 ]
 
-// 3. Статьи (второй блок, широкая + обычная карточки как Popular Class на референсе)
+// 2. Статьи
 const articleCards: ContentItem[] = [
   {
     id: 201,
@@ -94,7 +85,7 @@ const articleCards: ContentItem[] = [
   }
 ]
 
-// 4. Видеоматериалы (третий блок как Newest Class на референсе)
+// 3. Видеоматериалы
 const videoCards: ContentItem[] = [
   {
     id: 301,
@@ -138,39 +129,86 @@ const videoCards: ContentItem[] = [
   }
 ]
 
-// Горизонтальная прокрутка слайдеров по кнопкам ← →
-const pillsRowRef = ref<HTMLElement | null>(null)
-const exercisesRowRef = ref<HTMLElement | null>(null)
-const articlesRowRef = ref<HTMLElement | null>(null)
-const videosRowRef = ref<HTMLElement | null>(null)
-
-const scrollRow = (el: HTMLElement | null, direction: 'left' | 'right') => {
-  if (!el) return
-  const offset = direction === 'left' ? -320 : 320
-  el.scrollBy({ left: offset, behavior: 'smooth' })
-}
-
-// Фильтрация по строке поиска
-const filterBySearch = (list: ContentItem[]) => {
-  const q = searchQuery.value.trim().toLowerCase()
-  if (!q) return list
-  return list.filter(
-    (item) =>
-      item.title.toLowerCase().includes(q) ||
-      item.author.toLowerCase().includes(q)
-  )
-}
-
-const filteredExercises = computed(() => filterBySearch(exerciseCards))
-const filteredArticles = computed(() => filterBySearch(articleCards))
-const filteredVideos = computed(() => filterBySearch(videoCards))
-
-// Модальное окно и сохранение в Избранное (localStorage)
-const isModalOpen = ref(false)
-const activeItem = ref<ContentItem | null>(null)
+// Избранные ID из localStorage
 const favoriteIds = ref<number[]>(
   JSON.parse(localStorage.getItem('peremenka_favorites') || '[]')
 )
+
+// Общая фильтрация (вкладка «Избранное» + поиск)
+const filterItems = (list: ContentItem[]) => {
+  let result = list
+
+  if (activeMode.value === 'favorites') {
+    result = result.filter((item) => favoriteIds.value.includes(item.id))
+  }
+
+  const q = searchQuery.value.trim().toLowerCase()
+  if (q) {
+    result = result.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.author.toLowerCase().includes(q)
+    )
+  }
+
+  return result
+}
+
+const filteredExercises = computed(() => filterItems(exerciseCards))
+const filteredArticles = computed(() => filterItems(articleCards))
+const filteredVideos = computed(() => filterItems(videoCards))
+
+const totalFoundCount = computed(
+  () =>
+    filteredExercises.value.length +
+    filteredArticles.value.length +
+    filteredVideos.value.length
+)
+
+// Индексы слайдеров
+const exerciseIndex = ref(0)
+const articleIndex = ref(0)
+const videoIndex = ref(0)
+
+const resetSliders = () => {
+  exerciseIndex.value = 0
+  articleIndex.value = 0
+  videoIndex.value = 0
+}
+
+const switchMode = (mode: 'all' | 'favorites') => {
+  activeMode.value = mode
+  resetSliders()
+}
+
+const visibleExercises = computed(() =>
+  filteredExercises.value.slice(exerciseIndex.value, exerciseIndex.value + 3)
+)
+const visibleArticles = computed(() =>
+  filteredArticles.value.slice(articleIndex.value, articleIndex.value + 2)
+)
+const visibleVideos = computed(() =>
+  filteredVideos.value.slice(videoIndex.value, videoIndex.value + 3)
+)
+
+const slideExercises = (dir: -1 | 1) => {
+  const next = exerciseIndex.value + dir
+  if (next >= 0 && next + 3 <= filteredExercises.value.length) exerciseIndex.value = next
+}
+
+const slideArticles = (dir: -1 | 1) => {
+  const next = articleIndex.value + dir
+  if (next >= 0 && next + 2 <= filteredArticles.value.length) articleIndex.value = next
+}
+
+const slideVideos = (dir: -1 | 1) => {
+  const next = videoIndex.value + dir
+  if (next >= 0 && next + 3 <= filteredVideos.value.length) videoIndex.value = next
+}
+
+// Модальное окно
+const isModalOpen = ref(false)
+const activeItem = ref<ContentItem | null>(null)
 
 const openPreview = (item: ContentItem) => {
   activeItem.value = item
@@ -185,54 +223,89 @@ const toggleFavorite = (item: ContentItem) => {
     favoriteIds.value.splice(index, 1)
   }
   localStorage.setItem('peremenka_favorites', JSON.stringify(favoriteIds.value))
-
-  // Сохраняем также полные объекты избранного, чтобы вкладка «Избранное» сразу их показала
-  const savedItems: ContentItem[] = JSON.parse(
-    localStorage.getItem('peremenka_favorite_items') || '[]'
-  )
-  const itemIdx = savedItems.findIndex((i) => i.id === item.id)
-  if (itemIdx === -1) {
-    savedItems.push(item)
-  } else {
-    savedItems.splice(itemIdx, 1)
-  }
-  localStorage.setItem('peremenka_favorite_items', JSON.stringify(savedItems))
 }
 </script>
-
 <template>
   <div class="articles-page">
-    <!-- ВЕРХНЯЯ ПАНЕЛЬ: ПОИСК (как на референсе) -->
-    <div class="top-search-bar">
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ: ПОИСК И ВКЛАДКИ «ВСЕ» / «ИЗБРАННОЕ» -->
+    <div class="top-controls">
       <div class="search-input-box">
         <input
           v-model="searchQuery"
           type="text"
           placeholder="Поиск упражнений, статей и видео..."
+          @input="resetSliders"
         />
         <Search :size="18" class="search-icon" />
       </div>
+
+      <div class="mode-tabs">
+        <button
+          type="button"
+          class="mode-pill"
+          :class="{ active: activeMode === 'all' }"
+          @click="switchMode('all')"
+        >
+          Все материалы
+        </button>
+
+        <button
+          type="button"
+          class="mode-pill"
+          :class="{ active: activeMode === 'favorites' }"
+          @click="switchMode('favorites')"
+        >
+          <Heart :size="15" :fill="activeMode === 'favorites' ? 'currentColor' : 'none'" />
+          <span>Избранное</span>
+          <span class="fav-count">{{ favoriteIds.length }}</span>
+        </button>
+      </div>
     </div>
 
-        <!-- БЛОК 1: СЛАЙДЕР УПРАЖНЕНИЙ -->
-    <section class="catalog-section">
+    <!-- ПУСТОЕ СОСТОЯНИЕ -->
+    <div v-if="totalFoundCount === 0" class="empty-state-box">
+      <template v-if="activeMode === 'favorites'">
+        <h3>В избранном пока пусто</h3>
+        <p>Откройте любое упражнение, статью или видео и нажмите «В избранное», чтобы сохранить материал сюда.</p>
+        <button type="button" class="back-to-all-btn" @click="switchMode('all')">
+          Перейти ко всем материалам
+        </button>
+      </template>
+      <template v-else>
+        <h3>Ничего не найдено</h3>
+        <p>Попробуйте изменить поисковый запрос.</p>
+      </template>
+    </div>
+
+    <!-- БЛОК 1: УПРАЖНЕНИЯ -->
+    <section v-if="filteredExercises.length > 0" class="catalog-section">
       <div class="section-top">
         <h2 class="section-heading">Упражнения</h2>
-        <div class="section-arrows">
-          <button type="button" class="text-arrow-btn" @click="scrollRow(exercisesRowRef, 'left')">
+        <div v-if="filteredExercises.length > 3" class="section-arrows">
+          <button
+            type="button"
+            class="text-arrow-btn"
+            :disabled="exerciseIndex === 0"
+            @click="slideExercises(-1)"
+          >
             <ChevronLeft :size="18" />
           </button>
-          <button type="button" class="text-arrow-btn" @click="scrollRow(exercisesRowRef, 'right')">
+          <button
+            type="button"
+            class="text-arrow-btn"
+            :disabled="exerciseIndex + 3 >= filteredExercises.length"
+            @click="slideExercises(1)"
+          >
             <ChevronRight :size="18" />
           </button>
         </div>
       </div>
 
-      <div ref="exercisesRowRef" class="cards-slider-track">
+      <div class="three-cards-grid">
         <article
-          v-for="item in filteredExercises"
+          v-for="item in visibleExercises"
           :key="item.id"
-          class="media-card standard-card"
+          class="media-card"
           @click="openPreview(item)"
         >
           <div class="card-thumb">
@@ -250,26 +323,35 @@ const toggleFavorite = (item: ContentItem) => {
       </div>
     </section>
 
-    <!-- БЛОК 2: СЛАЙДЕР СТАТЕЙ (широкая + обычная карточки как на референсе) -->
-    <section class="catalog-section">
+    <!-- БЛОК 2: СТАТЬИ -->
+    <section v-if="filteredArticles.length > 0" class="catalog-section">
       <div class="section-top">
         <h2 class="section-heading">Статьи</h2>
-        <div class="section-arrows">
-          <button type="button" class="text-arrow-btn" @click="scrollRow(articlesRowRef, 'left')">
+        <div v-if="filteredArticles.length > 2" class="section-arrows">
+          <button
+            type="button"
+            class="text-arrow-btn"
+            :disabled="articleIndex === 0"
+            @click="slideArticles(-1)"
+          >
             <ChevronLeft :size="18" />
           </button>
-          <button type="button" class="text-arrow-btn" @click="scrollRow(articlesRowRef, 'right')">
+          <button
+            type="button"
+            class="text-arrow-btn"
+            :disabled="articleIndex + 2 >= filteredArticles.length"
+            @click="slideArticles(1)"
+          >
             <ChevronRight :size="18" />
           </button>
         </div>
       </div>
 
-      <div ref="articlesRowRef" class="cards-slider-track">
+      <div class="articles-two-grid">
         <article
-          v-for="(item, index) in filteredArticles"
+          v-for="item in visibleArticles"
           :key="item.id"
           class="media-card"
-          :class="index === 0 ? 'featured-wide-card' : 'featured-side-card'"
           @click="openPreview(item)"
         >
           <div class="card-thumb tall-thumb">
@@ -287,25 +369,35 @@ const toggleFavorite = (item: ContentItem) => {
       </div>
     </section>
 
-    <!-- БЛОК 3: СЛАЙДЕР ВИДЕО -->
-    <section class="catalog-section">
+    <!-- БЛОК 3: ВИДЕО -->
+    <section v-if="filteredVideos.length > 0" class="catalog-section">
       <div class="section-top">
         <h2 class="section-heading">Видео</h2>
-        <div class="section-arrows">
-          <button type="button" class="text-arrow-btn" @click="scrollRow(videosRowRef, 'left')">
+        <div v-if="filteredVideos.length > 3" class="section-arrows">
+          <button
+            type="button"
+            class="text-arrow-btn"
+            :disabled="videoIndex === 0"
+            @click="slideVideos(-1)"
+          >
             <ChevronLeft :size="18" />
           </button>
-          <button type="button" class="text-arrow-btn" @click="scrollRow(videosRowRef, 'right')">
+          <button
+            type="button"
+            class="text-arrow-btn"
+            :disabled="videoIndex + 3 >= filteredVideos.length"
+            @click="slideVideos(1)"
+          >
             <ChevronRight :size="18" />
           </button>
         </div>
       </div>
 
-      <div ref="videosRowRef" class="cards-slider-track">
+      <div class="three-cards-grid">
         <article
-          v-for="item in filteredVideos"
+          v-for="item in visibleVideos"
           :key="item.id"
-          class="media-card standard-card"
+          class="media-card"
           @click="openPreview(item)"
         >
           <div class="card-thumb video-thumb">
@@ -325,7 +417,7 @@ const toggleFavorite = (item: ContentItem) => {
       </div>
     </section>
 
-    <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА УПРАЖНЕНИЯ / СТАТЬИ / ВИДЕО -->
+    <!-- МОДАЛЬНОЕ ОКНО -->
     <ContentPreviewModal
       :is-open="isModalOpen"
       :item="activeItem"
@@ -335,15 +427,16 @@ const toggleFavorite = (item: ContentItem) => {
     />
   </div>
 </template>
-
 <style scoped>
 .articles-page {
   width: 100%;
 }
 
-/* --- Верхний поиск --- */
-.top-search-bar {
-  margin-bottom: 20px;
+.top-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 28px;
 }
 
 .search-input-box {
@@ -370,7 +463,77 @@ const toggleFavorite = (item: ContentItem) => {
   pointer-events: none;
 }
 
-/* --- Секции слайдеров --- */
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary, #4b5563);
+  background-color: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mode-pill:hover {
+  border-color: var(--text-primary, #111827);
+  color: var(--text-primary, #111827);
+}
+
+.mode-pill.active {
+  color: var(--text-primary, #111827);
+  background-color: var(--bg-subtle, #f3f4f6);
+  border: 2px solid var(--text-primary, #111827);
+}
+
+.fav-count {
+  padding: 1px 7px;
+  font-size: 12px;
+  background-color: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 999px;
+}
+
+.empty-state-box {
+  padding: 48px 24px;
+  text-align: center;
+  background-color: var(--bg-card, #ffffff);
+  border: 1px dashed var(--border-color, #d1d5db);
+  border-radius: 24px;
+}
+
+.empty-state-box h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: var(--text-primary, #111827);
+}
+
+.empty-state-box p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.back-to-all-btn {
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--btn-text, #ffffff);
+  background-color: var(--btn-bg, #111827);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
 .catalog-section {
   margin-bottom: 36px;
 }
@@ -407,25 +570,28 @@ const toggleFavorite = (item: ContentItem) => {
   cursor: pointer;
 }
 
-.text-arrow-btn:hover {
+.text-arrow-btn:hover:not(:disabled) {
   background-color: var(--bg-subtle, #f3f4f6);
 }
 
-.cards-slider-track {
-  display: flex;
+.text-arrow-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.three-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 6px;
 }
 
-.cards-slider-track::-webkit-scrollbar {
-  display: none;
+.articles-two-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
 }
 
-/* --- Карточки --- */
 .media-card {
-  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   background-color: var(--bg-card, #ffffff);
@@ -439,18 +605,6 @@ const toggleFavorite = (item: ContentItem) => {
 .media-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.07);
-}
-
-.standard-card {
-  width: 310px;
-}
-
-.featured-wide-card {
-  width: 620px;
-}
-
-.featured-side-card {
-  width: 320px;
 }
 
 .card-thumb {
@@ -531,9 +685,10 @@ const toggleFavorite = (item: ContentItem) => {
   color: var(--text-primary, #111827);
 }
 
-@media (max-width: 768px) {
-  .featured-wide-card {
-    width: 310px;
+@media (max-width: 960px) {
+  .three-cards-grid,
+  .articles-two-grid {
+    grid-template-columns: 1fr;
   }
 
   .tall-thumb {
@@ -541,4 +696,3 @@ const toggleFavorite = (item: ContentItem) => {
   }
 }
 </style>
-
