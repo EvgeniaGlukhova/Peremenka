@@ -4,6 +4,8 @@ import AppHeader from '@/components/AppHeader.vue'
 import SquareInfoModal from '@/components/modals/SquareInfoModal.vue'
 import AuthModal from '@/components/modals/AuthModal.vue'
 import AppFooter from '@/components/AppFooter.vue'
+import { useRouter } from 'vue-router'
+
 
 interface ModalCardItem {
   id: number
@@ -128,9 +130,11 @@ const handleOpenLogin = () => {
   isAuthModalOpen.value = true
 }
 
+const router = useRouter()
+
 const handleAuthSuccess = (userData: { name: string; email: string }) => {
   alert(`Добро пожаловать, ${userData.name}!`)
-  // Позже здесь можно сделать переход на внутреннюю страницу (например, router.push('/profile'))
+  router.push('/app')
 }
 
 
