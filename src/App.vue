@@ -7,30 +7,41 @@ import { RouterView } from 'vue-router'
 </template>
 
 <style>
-/* Сбрасываем стандартные отступы браузера, чтобы шапка прилегала к краям экрана */
+@import url('https://googleapis.com');
 
 :root {
-  --bg-page: #f9fafb;
+  /* Фирменная палитра с мудборда «Переменка» */
+  --brand-teal: #2c7b96;
+  --brand-yellow: #faf19e;
+  --brand-sky: #dce9fe;
+  --brand-blush: #f4b8bd;
+  --brand-pink: #e6487d;
+
+  --bg-page: #f9f8f4;
   --bg-card: #ffffff;
-  --bg-subtle: #f3f4f6;
+  --bg-subtle: #f1efe9;
   --bg-input: #ffffff;
-  --text-primary: #111827;
-  --text-secondary: #6b7280;
-  --border-color: #e5e7eb;
-  --btn-bg: #111827;
+  --text-primary: #1a2b34;
+  --text-secondary: #4e616b;
+  --border-color: #e2dfd7;
+  --btn-bg: #e6487d;
   --btn-text: #ffffff;
 }
 
 [data-theme='dark'] {
-  --bg-page: #111827;
-  --bg-card: #1f2937;
-  --bg-subtle: #374151;
-  --bg-input: #111827;
-  --text-primary: #f9fafb;
-  --text-secondary: #9ca3af;
-  --border-color: #374151;
-  --btn-bg: #f9fafb;
-  --btn-text: #111827;
+  --bg-page: #131c21;
+  --bg-card: #1b2830;
+  --bg-subtle: #243540;
+  --bg-input: #131c21;
+  --text-primary: #f9f8f4;
+  --text-secondary: #a5b6c0;
+  --border-color: #2f4350;
+  --btn-bg: #e6487d;
+  --btn-text: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
@@ -38,9 +49,12 @@ body {
   padding: 0;
   background-color: var(--bg-page);
   color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1, h2, h3, .header-logo, .brand-name {
+  font-family: 'Nunito', 'Open Sans', sans-serif;
 }
 </style>
-
-

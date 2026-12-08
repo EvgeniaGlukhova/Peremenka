@@ -60,8 +60,8 @@ const scrollToSection = (id: string) => {
   position: sticky;
   top: 0;
   z-index: 100;
-  background-color: #ffffff;
-  border-bottom: 1px solid #eaeaea;
+  background-color: #2c7b96;
+  box-shadow: 0 4px 16px rgba(44, 123, 150, 0.2);
 }
 
 .header-container {
@@ -74,65 +74,63 @@ const scrollToSection = (id: string) => {
   gap: 16px;
 }
 
-/* Левое меню */
 .header-nav {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
   justify-self: start;
 }
 
 .nav-link {
   background: none;
   border: none;
-  padding: 6px 0;
-  font-size: 15px;
-  font-weight: 500;
-  color: #4b5563;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .nav-link:hover {
-  color: #111827;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #faf19e;
 }
 
-/* Логотип по центру */
 .header-logo {
   justify-self: center;
-  font-size: 22px;
-  font-weight: 800;
-  color: #111827;
+  font-size: 26px;
+  font-weight: 900;
+  color: #faf19e;
   text-decoration: none;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
 }
 
-/* Кнопка входа справа */
 .header-actions {
   justify-self: end;
 }
 
 .login-btn {
-  padding: 10px 22px;
-  font-size: 15px;
-  font-weight: 600;
+  padding: 10px 24px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
   color: #ffffff;
-  background-color: #111827;
+  background-color: #e6487d;
   border: none;
   border-radius: 999px;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease;
+  box-shadow: 0 4px 12px rgba(230, 72, 125, 0.35);
+  transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
 .login-btn:hover {
-  background-color: #374151;
+  background-color: #d6386d;
+  transform: translateY(-1px);
 }
 
-.login-btn:active {
-  transform: scale(0.98);
-}
-
-/* Базовая адаптация под узкие экраны */
 @media (max-width: 768px) {
   .header-container {
     grid-template-columns: auto auto;
@@ -140,7 +138,7 @@ const scrollToSection = (id: string) => {
   }
 
   .header-nav {
-    display: none; /* На мобильных обычно прячут в бургер-меню */
+    display: none;
   }
 
   .header-logo {

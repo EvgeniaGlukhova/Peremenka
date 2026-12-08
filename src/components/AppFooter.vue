@@ -35,17 +35,20 @@ const currentYear = 2026
   max-width: 1200px;
   margin: 0 auto;
   padding-top: 24px;
-  border-top: 1px solid #d1d5db;
+  border-top: 2px solid #dce9fe;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
   font-size: 14px;
-  color: #6b7280;
+  font-weight: 600;
+  color: #4e616b;
 }
 
 .footer-left {
   justify-self: start;
+  color: #2c7b96;
+  font-weight: 800;
 }
 
 .footer-socials {
@@ -56,22 +59,23 @@ const currentYear = 2026
 }
 
 .social-icon {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  color: #374151;
+  background-color: #ffffff;
+  border: 1px solid #dce9fe;
+  border-radius: 50%;
+  color: #2c7b96;
   text-decoration: none;
-  font-size: 14px;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .social-icon:hover {
-  background-color: #f3f4f6;
-  border-color: #111827;
+  background-color: #e6487d;
+  border-color: #e6487d;
+  color: #ffffff;
 }
 
 .footer-right {

@@ -371,24 +371,28 @@ const openCardModal = (card: FramedCardItem) => {
 
   </div>
 </template>
+
 <style scoped>
 .main-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 28px 24px 48px;
 }
 
-/* --- 1. Главный экран --- */
+/* --- 1. Главный экран (Hero — солнечный жёлтый + небесно-голубой как в центре мудборда) --- */
 .hero-section {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 490px;
-  padding: 32px 40px;
-  margin-bottom: 56px;
-  border: 2px solid #d1d5db;
-  border-radius: 32px;
-  background-color: #ffffff;
+  min-height: 520px;
+  padding: 36px 44px;
+  margin-bottom: 64px;
+  border: 2px solid #e2dfd7;
+  border-radius: 36px;
+  background: linear-gradient(145deg, #faf19e 0%, #fffdf0 52%, #dce9fe 100%);
+  box-shadow: 0 18px 36px rgba(44, 123, 150, 0.08);
+  overflow: hidden;
 }
 
 .hero-top-tags {
@@ -398,12 +402,18 @@ const openCardModal = (card: FramedCardItem) => {
 }
 
 .tag-pill {
-  padding: 5px 14px;
+  padding: 6px 16px;
   font-size: 13px;
-  font-weight: 600;
-  color: #374151;
-  background-color: #f3f4f6;
+  font-weight: 700;
+  color: #1a2b34;
+  background-color: #ffffff;
   border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.tag-pill:last-child {
+  background-color: #f4b8bd;
+  color: #1a2b34;
 }
 
 .hero-center {
@@ -411,47 +421,50 @@ const openCardModal = (card: FramedCardItem) => {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 20px;
+  gap: 22px;
   margin: 24px 0;
 }
 
+/* Зона под будущее облачко-маскота */
 .image-placeholder {
   width: 160px;
   height: 160px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
-  background-color: #f3f4f6;
-  border: 2px dashed #9ca3af;
-  border-radius: 24px;
-  color: #6b7280;
+  padding: 16px;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 2px dashed #2c7b96;
+  border-radius: 32px;
+  color: #2c7b96;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .hero-title {
   margin: 0;
   font-size: 40px;
-  line-height: 1.22;
-  font-weight: 800;
-  color: #111827;
+  line-height: 1.24;
+  font-weight: 900;
+  color: #1a2b34;
 }
 
 .inline-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 18px;
-  background-color: #e5e7eb;
+  padding: 2px 20px;
+  background-color: #f4b8bd;
+  color: #1a2b34;
   border-radius: 999px;
 }
 
 .hero-lead {
-  max-width: 620px;
+  max-width: 610px;
   margin: 0;
   font-size: 16px;
-  line-height: 1.5;
-  color: #4b5563;
+  line-height: 1.55;
+  font-weight: 600;
+  color: #4e616b;
 }
 
 .hero-bottom {
@@ -465,35 +478,38 @@ const openCardModal = (card: FramedCardItem) => {
 .hero-stats p {
   margin: 2px 0;
   font-size: 13px;
-  color: #374151;
+  color: #4e616b;
 }
 
 .stats-subtitle {
-  color: #6b7280 !important;
   margin-bottom: 6px !important;
+  font-weight: 600;
 }
 
 .stats-item {
-  font-weight: 700;
+  font-weight: 800;
+  color: #2c7b96 !important;
 }
 
 .hero-cta-btn {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  padding: 10px 12px 10px 24px;
+  padding: 10px 12px 10px 26px;
+  font-family: inherit;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 800;
   color: #ffffff;
-  background-color: #111827;
+  background-color: #e6487d;
   border: none;
   border-radius: 999px;
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.2s ease;
+  box-shadow: 0 10px 24px rgba(230, 72, 125, 0.3);
+  transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .hero-cta-btn:hover {
-  background-color: #374151;
+  background-color: #d6386d;
   transform: translateY(-2px);
 }
 
@@ -501,34 +517,35 @@ const openCardModal = (card: FramedCardItem) => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  background-color: #ffffff;
-  color: #111827;
+  width: 36px;
+  height: 36px;
+  background-color: #faf19e;
+  color: #1a2b34;
   border-radius: 50%;
 }
 
-/* --- 2. Блок-схема пути учителя (шахматный порядок + SVG-кривая) --- */
+/* --- 2. Блок-схема пути учителя (4 карточки в цветах бренда + бирюзовая SVG-кривая) --- */
 .roadmap-section {
-  margin-bottom: 64px;
+  margin-bottom: 72px;
 }
 
 .roadmap-header {
   text-align: center;
-  margin-bottom: 36px;
+  margin-bottom: 40px;
 }
 
 .section-title {
   margin: 0 0 8px;
-  font-size: 30px;
-  font-weight: 800;
-  color: #111827;
+  font-size: 32px;
+  font-weight: 900;
+  color: #2c7b96;
 }
 
 .section-subtitle {
   margin: 0;
-  font-size: 15px;
-  color: #6b7280;
+  font-size: 16px;
+  font-weight: 600;
+  color: #4e616b;
 }
 
 .roadmap-canvas {
@@ -546,6 +563,10 @@ const openCardModal = (card: FramedCardItem) => {
   pointer-events: none;
 }
 
+.roadmap-svg-line path {
+  stroke: #2c7b96;
+}
+
 .roadmap-grid {
   position: relative;
   z-index: 2;
@@ -556,25 +577,31 @@ const openCardModal = (card: FramedCardItem) => {
 }
 
 .roadmap-card {
-  padding: 24px 20px;
+  padding: 24px 22px;
   background-color: #ffffff;
-  border: 2px solid #111827;
-  border-radius: 24px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
-  transition: transform 0.2s ease;
+  border: 2px solid #e2dfd7;
+  border-radius: 28px;
+  box-shadow: 0 10px 24px rgba(26, 43, 52, 0.04);
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .roadmap-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px);
+  border-color: #2c7b96;
 }
 
-/* Шахматный сдвиг по вертикали */
+/* 4 цвета бренда на шагах пути */
+.roadmap-card:nth-child(1) .step-num { background-color: #faf19e; }
+.roadmap-card:nth-child(2) .step-num { background-color: #dce9fe; }
+.roadmap-card:nth-child(3) .step-num { background-color: #f4b8bd; }
+.roadmap-card:nth-child(4) .step-num { background-color: #2c7b96; color: #ffffff; }
+
 .roadmap-card.step-high {
   margin-top: 0;
 }
 
 .roadmap-card.step-low {
-  margin-top: 88px;
+  margin-top: 84px;
 }
 
 .roadmap-card-top {
@@ -585,47 +612,46 @@ const openCardModal = (card: FramedCardItem) => {
 }
 
 .step-num {
-  padding: 4px 12px;
+  padding: 5px 14px;
   font-size: 13px;
   font-weight: 800;
-  color: #111827;
-  background-color: #f3f4f6;
+  color: #1a2b34;
   border-radius: 999px;
 }
 
 .step-icon-box {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background-color: #111827;
+  background-color: #2c7b96;
   color: #ffffff;
 }
 
 .roadmap-card-title {
   margin: 0 0 8px;
   font-size: 18px;
-  font-weight: 700;
-  color: #111827;
+  font-weight: 800;
+  color: #1a2b34;
 }
 
 .roadmap-card-desc {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
-  color: #4b5563;
+  color: #4e616b;
 }
 
-/* --- Блок с декоративным ободком и 3 карточками --- */
+/* --- 3. Блок в декоративном ободке с 3 карточками --- */
 .framed-cards-section {
   padding: 44px 40px 32px;
-  margin-bottom: 56px;
-  border: 2px solid #d1d5db;
+  margin-bottom: 64px;
+  border: 2px solid #dce9fe;
   border-radius: 36px;
   background-color: #ffffff;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 14px 32px rgba(44, 123, 150, 0.05);
 }
 
 .framed-header {
@@ -639,8 +665,8 @@ const openCardModal = (card: FramedCardItem) => {
 .framed-title {
   margin: 0;
   font-size: 30px;
-  font-weight: 800;
-  color: #111827;
+  font-weight: 900;
+  color: #2c7b96;
 }
 
 .framed-subtitle {
@@ -648,7 +674,8 @@ const openCardModal = (card: FramedCardItem) => {
   max-width: 380px;
   font-size: 14px;
   line-height: 1.5;
-  color: #6b7280;
+  font-weight: 600;
+  color: #4e616b;
   text-align: right;
 }
 
@@ -661,16 +688,28 @@ const openCardModal = (card: FramedCardItem) => {
 .rect-card {
   display: flex;
   flex-direction: column;
-  padding: 24px;
-  border: 2px solid #111827;
+  padding: 26px;
+  border: 1px solid rgba(26, 43, 52, 0.08);
   border-radius: 28px;
-  background-color: #ffffff;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Карточки в цветах мудборда: Небесно-голубой, Пудрово-розовый, Солнечно-жёлтый */
+.rect-card:nth-child(1) {
+  background-color: #dce9fe;
+}
+
+.rect-card:nth-child(2) {
+  background-color: #f4b8bd;
+}
+
+.rect-card:nth-child(3) {
+  background-color: #faf19e;
 }
 
 .rect-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 12px 24px rgba(26, 43, 52, 0.08);
 }
 
 .rect-card-top {
@@ -682,45 +721,47 @@ const openCardModal = (card: FramedCardItem) => {
 
 .rect-card-title {
   margin: 0;
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.25;
-  font-weight: 700;
-  color: #111827;
+  font-weight: 800;
+  color: #1a2b34;
 }
 
 .rect-card-btn {
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: none;
   border-radius: 50%;
-  background-color: #e5e7eb;
-  color: #111827;
+  background-color: #ffffff;
+  color: #e6487d;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .rect-card-btn:hover {
-  background-color: #111827;
+  background-color: #e6487d;
   color: #ffffff;
 }
 
 .rect-card-divider {
   width: 100%;
   border: none;
-  border-top: 1px solid #d1d5db;
-  margin: 16px 0;
+  border-top: 1px solid rgba(26, 43, 52, 0.12);
+  margin: 18px 0;
 }
 
 .rect-card-desc {
   margin: 0 0 20px;
   font-size: 14px;
   line-height: 1.5;
-  color: #4b5563;
+  font-weight: 600;
+  color: #1a2b34;
 }
 
 .rect-card-image {
@@ -729,12 +770,12 @@ const openCardModal = (card: FramedCardItem) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f3f4f6;
-  border: 2px dashed #9ca3af;
+  background-color: rgba(255, 255, 255, 0.78);
+  border: 1px dashed rgba(44, 123, 150, 0.4);
   border-radius: 20px;
   font-size: 13px;
-  font-weight: 600;
-  color: #6b7280;
+  font-weight: 700;
+  color: #2c7b96;
 }
 
 .framed-dots {
@@ -746,18 +787,19 @@ const openCardModal = (card: FramedCardItem) => {
 }
 
 .dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background-color: #d1d5db;
+  background-color: #dce9fe;
 }
 
 .dot.active {
-  background-color: #111827;
+  width: 24px;
+  border-radius: 999px;
+  background-color: #e6487d;
 }
 
-
-/* --- 3. Слайдер живых ситуаций --- */
+/* --- 4. Слайдер живых ситуаций (как блок состояния на мудборде) --- */
 .quotes-slider-section {
   margin-bottom: 48px;
 }
@@ -765,73 +807,94 @@ const openCardModal = (card: FramedCardItem) => {
 .quotes-controls {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding-right: 12px;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-right: 8px;
 }
 
 .quote-arrow-btn {
-  background: none;
-  border: none;
-  padding: 4px 8px;
-  font-size: 22px;
-  color: #111827;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border: 2px solid #2c7b96;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 800;
+  color: #2c7b96;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.quote-arrow-btn:hover {
+  background-color: #2c7b96;
+  color: #ffffff;
 }
 
 .quote-box {
-  padding: 48px 36px;
-  border: 2px solid #d1d5db;
+  padding: 52px 40px;
   border-radius: 36px;
-  background-color: #ffffff;
+  background-color: #2c7b96;
+  color: #ffffff;
   text-align: center;
+  box-shadow: 0 16px 34px rgba(44, 123, 150, 0.2);
 }
 
 .quote-tag {
-  display: block;
-  margin-bottom: 18px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #6b7280;
+  display: inline-block;
+  padding: 5px 16px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #1a2b34;
+  background-color: #faf19e;
+  border-radius: 999px;
 }
 
 .quote-text {
   max-width: 780px;
   margin: 0 auto 20px;
   font-size: 30px;
-  line-height: 1.35;
-  font-weight: 700;
-  color: #111827;
+  line-height: 1.38;
+  font-weight: 800;
+  color: #ffffff;
 }
 
 .quote-highlight {
   display: inline-block;
-  padding: 2px 16px;
-  background-color: #e5e7eb;
+  padding: 2px 18px;
+  background-color: #f4b8bd;
+  color: #1a2b34;
   border-radius: 999px;
 }
 
 .quote-subtext {
   max-width: 540px;
-  margin: 0 auto 24px;
-  font-size: 14px;
-  color: #6b7280;
+  margin: 0 auto 28px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #dce9fe;
 }
 
 .secondary-test-btn {
-  padding: 12px 24px;
+  padding: 14px 30px;
+  font-family: inherit;
   font-size: 15px;
-  font-weight: 700;
-  color: #111827;
-  background-color: #ffffff;
-  border: 2px solid #111827;
+  font-weight: 800;
+  color: #ffffff;
+  background-color: #e6487d;
+  border: none;
   border-radius: 999px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  box-shadow: 0 8px 20px rgba(230, 72, 125, 0.35);
+  transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
 .secondary-test-btn:hover {
-  background-color: #f3f4f6;
+  background-color: #d6386d;
+  transform: translateY(-2px);
 }
 
 @media (max-width: 960px) {
@@ -846,6 +909,10 @@ const openCardModal = (card: FramedCardItem) => {
   .roadmap-card.step-low {
     margin-top: 0;
   }
+
+  .cards-three-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
@@ -853,13 +920,28 @@ const openCardModal = (card: FramedCardItem) => {
     grid-template-columns: 1fr;
   }
 
+  .hero-section,
+  .framed-cards-section,
+  .quote-box {
+    padding: 28px 20px;
+  }
+
   .hero-title {
     font-size: 28px;
   }
 
-  .hero-bottom {
+  .quote-text {
+    font-size: 22px;
+  }
+
+  .hero-bottom,
+  .framed-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .framed-subtitle {
+    text-align: left;
   }
 }
 </style>
