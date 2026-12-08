@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
+import { getAppData, updateAppData, resetAppProgress } from '@/data/storage'
 import { useRouter } from 'vue-router'
 import {
   User,
@@ -18,6 +19,7 @@ import {
 
 const router = useRouter()
 
+
 // Активная вкладка настроек (овальчики сверху)
 type SettingsTab = 'profile' | 'password' | 'notifications' | 'appearance' | 'danger'
 const activeTab = ref<SettingsTab>('profile')
@@ -31,10 +33,12 @@ const tabs: { id: SettingsTab; label: string; icon: any }[] = [
 ]
 
 // 1. Данные профиля
-const avatarUrl = ref(localStorage.getItem('peremenka_avatar') || '')
-const userName = ref(localStorage.getItem('peremenka_name') || 'Евгения')
-const userLocation = ref(localStorage.getItem('peremenka_location') || '')
-const userBio = ref(localStorage.getItem('peremenka_bio') || '')
+const appData = getAppData()
+const avatarUrl = ref(appData.avatarUrl)
+const userName = ref(appData.userName)
+const userLocation = ref(appData.userLocation)
+const userBio = ref(appData.userBio)
+
 const fileInputRef = ref<HTMLInputElement | null>(null)
 
 const triggerFileUpload = () => fileInputRef.value?.click()
@@ -45,14 +49,14 @@ const handleAvatarChange = (event: Event) => {
   const reader = new FileReader()
   reader.onload = () => {
     avatarUrl.value = reader.result as string
-    localStorage.setItem('peremenka_avatar', avatarUrl.value)
+    updateAppData({ avatarUrl: avatarUrl.value })
   }
   reader.readAsDataURL(file)
 }
 
 const removeAvatar = () => {
   avatarUrl.value = ''
-  localStorage.removeItem('peremenka_avatar')
+  updateAppData({ avatarUrl: '' }) 
   if (fileInputRef.value) fileInputRef.value.value = ''
 }
 
@@ -97,11 +101,14 @@ const showStatus = (text: string) => {
 }
 
 const saveProfile = () => {
-  localStorage.setItem('peremenka_name', userName.value.trim() || 'Пользователь')
-  localStorage.setItem('peremenka_location', userLocation.value.trim())
-  localStorage.setItem('peremenka_bio', userBio.value.trim())
+  updateAppData({
+    userName: userName.value.trim() || 'Учитель',
+    userLocation: userLocation.value.trim(),
+    userBio: userBio.value.trim()
+  })
   showStatus('Изменения профиля сохранены')
 }
+
 
 const handleChangePassword = () => {
   passwordError.value = ''
@@ -133,6 +140,14 @@ const deleteAccount = () => {
     document.documentElement.setAttribute('data-theme', 'light')
     router.push('/')
   }
+
+  const handleResetProgress = () => {
+  if (confirm('Сбросить стадию теста, привычки и дневник настроения?')) {
+    resetAppProgress()
+    showStatus('Прогресс сброшен. Пройти тест заново можно во вкладке «Аккаунт»')
+  }
+}
+
 }
 </script>
 

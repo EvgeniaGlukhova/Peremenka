@@ -2,6 +2,8 @@
 import { ref, computed } from 'vue'
 import { Search, ChevronLeft, ChevronRight, Play, Heart } from 'lucide-vue-next'
 import ContentPreviewModal, { type ContentItem } from '@/components/modals/ContentPreviewModal.vue'
+import { getAppData, updateAppData } from '@/data/storage'
+
 
 // Режим просмотра: 'all' (Все материалы) или 'favorites' (Избранное)
 const activeMode = ref<'all' | 'favorites'>('all')
@@ -130,9 +132,7 @@ const videoCards: ContentItem[] = [
 ]
 
 // Избранные ID из localStorage
-const favoriteIds = ref<number[]>(
-  JSON.parse(localStorage.getItem('peremenka_favorites') || '[]')
-)
+const favoriteIds = ref<number[]>(getAppData().favoriteIds)
 
 // Общая фильтрация (вкладка «Избранное» + поиск)
 const filterItems = (list: ContentItem[]) => {
@@ -222,7 +222,8 @@ const toggleFavorite = (item: ContentItem) => {
   } else {
     favoriteIds.value.splice(index, 1)
   }
-  localStorage.setItem('peremenka_favorites', JSON.stringify(favoriteIds.value))
+  updateAppData({ favoriteIds: favoriteIds.value })
+
 }
 </script>
 <template>

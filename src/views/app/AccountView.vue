@@ -2,51 +2,149 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  Award,
+  AlertCircle,
   BookOpen,
   Calendar,
-  Heart,
-  Sparkles,
   Check,
+  CheckSquare,
+  Square,
+  RotateCcw,
   ArrowUpRight,
+  Plus, 
+  Trash2, 
+  CheckCircle2,
   Image as ImageIcon
 } from 'lucide-vue-next'
-import type { DayEntry } from '@/components/modals/DayDiaryModal.vue'
+import {
+  getAppData,
+  updateAppData,
+  stageDescriptions,
+  materialsCatalog,
+  type CatalogMaterial
+} from '@/data/storage'
+import BurnoutTestModal from '@/components/modals/BurnoutTestModal.vue'
+import ContentPreviewModal, { type ContentItem } from '@/components/modals/ContentPreviewModal.vue'
 
 const router = useRouter()
+const appData = ref(getAppData())
 
-// 1. Данные пользователя из Настроек (localStorage)
-const userName = ref(localStorage.getItem('peremenka_name') || 'Евгения')
-const userLocation = ref(localStorage.getItem('peremenka_location') || '')
-const userBio = ref(localStorage.getItem('peremenka_bio') || 'Исследую платформу Переменка и слежу за балансом дня.')
-const avatarUrl = ref(localStorage.getItem('peremenka_avatar') || '')
+// Обновление данных после перепрохождения теста внутри кабинета
+const refreshUserData = () => {
+  const current = getAppData()
+  if (current.tempStage) {
+    appData.value = updateAppData({
+      burnoutStage: current.tempStage,
+      tempStage: null
+    })
+  } else {
+    appData.value = current
+  }
+}
 
-// 2. Данные из Календаря-дневника
-const diaryEntries = ref<Record<string, DayEntry>>(
-  JSON.parse(localStorage.getItem('peremenka_diary') || '{}')
-)
+// 1. Текущий статус и фокус по тесту
+const currentStage = computed(() => appData.value.burnoutStage)
+const currentStageMeta = computed(() => {
+  if (currentStage.value === 0) return null
+  return stageDescriptions[currentStage.value]
+})
 
-// 3. Данные Избранного из Статьей
-const favoriteIds = ref<number[]>(
-  JSON.parse(localStorage.getItem('peremenka_favorites') || '[]')
-)
+// 2. Реакция системы на Календарь (если за последние 2-3 дня стоит 'tired' или 'critical')
+const needsEmergencyHelp = computed(() => {
+  const entries = appData.value.calendarEntries
+  const datesToCheck: string[] = []
 
-// Справочник настроений (совпадает с Календарём)
-const moodsList = [
-  { id: 'great', label: 'Отлично', color: '#4ade80' },
-  { id: 'calm', label: 'Спокойно', color: '#60a5fa' },
-  { id: 'normal', label: 'Нормально', color: '#facc15' },
-  { id: 'tired', label: 'Усталость', color: '#fb923c' },
-  { id: 'sad', label: 'Грустно', color: '#a78bfa' }
+  for (let i = 0; i < 3; i++) {
+    const d = new Date()
+    d.setDate(d.getDate() - i)
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    datesToCheck.push(key)
+  }
+
+  const heavyDaysCount = datesToCheck.filter((key) => {
+    const mood = entries[key]?.mood
+    return mood === 'tired' || mood === 'critical'
+  }).length
+
+  return heavyDaysCount >= 2
+})
+
+const emergencyExercise = computed(() => {
+  return materialsCatalog.find((m) => m.id === 101) || materialsCatalog[0]!
+})
+
+// 3. Рекомендованные материалы под текущую стадию пользователя
+const recommendedMaterials = computed(() => {
+  const stage = currentStage.value === 0 ? 1 : currentStage.value
+  return materialsCatalog.filter((m) => m.stages.includes(stage)).slice(0, 3)
+})
+
+// 4. Трекер ежедневных привычек
+const weekDayLabels = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС']
+
+// Готовые рекомендательные привычки для быстрого добавления
+const recommendedPresets = [
+  'Не проверять тетради после 20:00',
+  '10 минут полной тишины после уроков',
+  'Прогулка 15 минут без телефона',
+  'Записать одну благодарность дню перед сном'
 ]
 
-// Ключ сегодняшней даты YYYY-MM-DD
+const isAddHabitOpen = ref(false)
+const newHabitText = ref('')
+
+// Переключение кружочка конкретного дня недели (0..6) у привычки
+const toggleHabitDay = (habitId: number, dayIndex: number) => {
+  const updatedHabits = appData.value.habits.map((h) => {
+    if (h.id !== habitId) return h
+    const currentDays = Array.isArray(h.days)
+      ? [...h.days]
+      : [false, false, false, false, false, false, false]
+    currentDays[dayIndex] = !currentDays[dayIndex]
+    return { ...h, days: currentDays }
+  })
+  appData.value = updateAppData({ habits: updatedHabits })
+}
+
+// Добавление новой привычки (своей или из рекомендаций)
+const addHabit = (textToAdd?: string, isRec = false) => {
+  const cleanText = (textToAdd ?? newHabitText.value).trim()
+  if (!cleanText) return
+
+  const newHabit = {
+    id: Date.now(),
+    text: cleanText,
+    isRecommended: isRec,
+    days: [false, false, false, false, false, false, false]
+  }
+
+  appData.value = updateAppData({
+    habits: [...appData.value.habits, newHabit]
+  })
+
+  newHabitText.value = ''
+  isAddHabitOpen.value = false
+}
+
+// Удаление привычки
+const removeHabit = (habitId: number) => {
+  const updated = appData.value.habits.filter((h) => h.id !== habitId)
+  appData.value = updateAppData({ habits: updated })
+}
+
+
+// 5. Настроения и круговая диаграмма
+const moodsList = [
+  { id: 'good' as const, label: 'Отлично', color: '#4ade80' },
+  { id: 'normal' as const, label: 'Нормально', color: '#60a5fa' },
+  { id: 'tired' as const, label: 'Устал', color: '#fb923c' },
+  { id: 'critical' as const, label: 'На грани', color: '#f87171' }
+]
+
 const today = new Date()
 const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 
-// Текущее выбранное чувство на круговой диаграмме (берётся из сегодняшнего дня календаря или по умолчанию)
-const selectedMoodId = ref<string>(
-  diaryEntries.value[todayKey]?.moodId || 'great'
+const selectedMoodId = ref<'good' | 'normal' | 'tired' | 'critical'>(
+  appData.value.calendarEntries[todayKey]?.mood || 'good'
 )
 const moodSavedToast = ref(false)
 
@@ -54,203 +152,235 @@ const activeMoodObj = computed(() => {
   return moodsList.find((m) => m.id === selectedMoodId.value) || moodsList[0]!
 })
 
-// Сохранить настроение прямо с круговой диаграммы в Календарь
 const saveTodayMood = () => {
-  const existingNote = diaryEntries.value[todayKey]?.note || ''
-  diaryEntries.value[todayKey] = {
-    dateKey: todayKey,
-    moodId: selectedMoodId.value,
-    note: existingNote
+  const existingNote = appData.value.calendarEntries[todayKey]?.note || ''
+  const nextEntries = {
+    ...appData.value.calendarEntries,
+    [todayKey]: {
+      mood: selectedMoodId.value,
+      note: existingNote
+    }
   }
-  localStorage.setItem('peremenka_diary', JSON.stringify(diaryEntries.value))
+  appData.value = updateAppData({ calendarEntries: nextEntries })
   moodSavedToast.value = true
   setTimeout(() => {
     moodSavedToast.value = false
   }, 2000)
 }
 
-// Статистика чувств из всех записей календаря для круговой диаграммы
-const moodStats = computed(() => {
-  const entries = Object.values(diaryEntries.value)
-  const total = entries.length
-
-  if (total === 0) {
-    // Если в календаре ещё нет записей — показываем равномерный базовый круг
-    return moodsList.map((m) => ({ ...m, count: 0, percent: 20 }))
-  }
-
-  return moodsList.map((m) => {
-    const count = entries.filter((e) => e.moodId === m.id).length
-    const percent = Math.round((count / total) * 100)
-    return { ...m, count, percent }
-  })
-})
-
-// CSS conic-gradient для круговой диаграммы чувств
 const donutChartStyle = computed(() => {
-  const entriesCount = Object.keys(diaryEntries.value).length
-  if (entriesCount === 0) {
+  const entries = Object.values(appData.value.calendarEntries)
+  const total = entries.length
+  if (total === 0) {
     return {
-      background: 'conic-gradient(#4ade80 0% 20%, #60a5fa 20% 40%, #facc15 40% 60%, #fb923c 60% 80%, #a78bfa 80% 100%)'
+      background: 'conic-gradient(#4ade80 0% 25%, #60a5fa 25% 50%, #fb923c 50% 75%, #f87171 75% 100%)'
     }
   }
 
   let currentDeg = 0
   const segments: string[] = []
-
-  for (const item of moodStats.value) {
-    if (item.count > 0) {
-      const sliceDeg = (item.count / entriesCount) * 360
-      segments.push(`${item.color} ${currentDeg}deg ${currentDeg + sliceDeg}deg`)
+  for (const m of moodsList) {
+    const count = entries.filter((e) => e.mood === m.id).length
+    if (count > 0) {
+      const sliceDeg = (count / total) * 360
+      segments.push(`${m.color} ${currentDeg}deg ${currentDeg + sliceDeg}deg`)
       currentDeg += sliceDeg
     }
   }
-
-  return {
-    background: `conic-gradient(${segments.join(', ')})`
-  }
+  return { background: `conic-gradient(${segments.join(', ')})` }
 })
 
-// Последние 6 дней для мини-ленты настроения (как Mood History на референсе)
-const recentDays = computed(() => {
-  const days = []
-  const shortNames = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ']
+// Модальные окна (Перепройти тест + Просмотр материала)
+const isRetakeModalOpen = ref(false)
+const isPreviewOpen = ref(false)
+const activeMaterial = ref<ContentItem | null>(null)
 
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date()
-    d.setDate(today.getDate() - i)
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    const entry = diaryEntries.value[key]
-    const mood = entry ? moodsList.find((m) => m.id === entry.moodId) : null
-
-    days.push({
-      key,
-      dayNum: d.getDate(),
-      weekDay: shortNames[d.getDay()],
-      moodLabel: mood ? mood.label : '—',
-      moodColor: mood ? mood.color : 'var(--bg-subtle, #f3f4f6)',
-      hasEntry: Boolean(entry)
-    })
+const openMaterialModal = (mat: CatalogMaterial) => {
+  activeMaterial.value = {
+    id: mat.id,
+    type: mat.type,
+    badge: mat.badge,
+    title: mat.title,
+    author: mat.author,
+    duration: mat.duration,
+    summary: '',
+    fullText: mat.fullText
   }
-  return days
-})
+  isPreviewOpen.value = true
+}
 
-// Степень прохождения сайта (считается автоматически от активности пользователя)
-const siteProgressPercent = computed(() => {
-  const diaryCount = Object.keys(diaryEntries.value).length
-  const favCount = favoriteIds.value.length
-  const hasProfile = avatarUrl.value || userLocation.value ? 1 : 0
-
-  const score = Math.min(100, 15 + diaryCount * 15 + favCount * 10 + hasProfile * 15)
-  return score
-})
-
-// Достижения пользователя
-const achievements = computed(() => [
-  {
-    id: 1,
-    title: 'Первый шаг',
-    desc: 'Регистрация и вход в Переменку',
-    unlocked: true
-  },
-  {
-    id: 2,
-    title: 'Личный дневник',
-    desc: `Записей в календаре: ${Object.keys(diaryEntries.value).length}`,
-    unlocked: Object.keys(diaryEntries.value).length > 0
-  },
-  {
-    id: 3,
-    title: 'Коллекционер идей',
-    desc: `Сохранено в избранное: ${favoriteIds.value.length}`,
-    unlocked: favoriteIds.value.length > 0
-  }
-])
-
-// Последние изученные материалы (примерная история)
-const recentActivity = [
-  { id: 101, title: 'Утренняя настройка на день', category: 'Упражнение', time: 'Сегодня' },
-  { id: 201, title: 'Как делать регулярные перерывы и не выгорать', category: 'Статья', time: 'Вчера' },
-  { id: 301, title: 'Видеоурок: Разминка за 7 минут', category: 'Видео', time: '2 дня назад' }
-]
+const toggleFavoriteMaterial = (item: ContentItem) => {
+  const favs = [...appData.value.favoriteIds]
+  const idx = favs.indexOf(item.id)
+  if (idx === -1) favs.push(item.id)
+  else favs.splice(idx, 1)
+  appData.value = updateAppData({ favoriteIds: favs })
+}
 </script>
 <template>
   <div class="account-page">
-    <!-- ВЕРХНЕЕ ПРИВЕТСТВИЕ (как Good morning, Emma на референсе) -->
+    <!-- Приветствие -->
     <header class="welcome-header">
       <div>
-        <h1 class="welcome-title">Добрый день, {{ userName }}</h1>
-        <p class="welcome-sub">
-          <span v-if="userLocation">{{ userLocation }} • </span>
-          <span>Ваш личный прогресс и трекер состояния</span>
-        </p>
+        <h1 class="welcome-title">Добрый день, {{ appData.userName }}</h1>
+        <p class="welcome-sub">Ваш личный кабинет восстановления и баланса</p>
       </div>
-
       <button type="button" class="edit-profile-pill" @click="router.push('/app/settings')">
-        <span>Настроить профиль</span>
+        <span>Настройки</span>
         <ArrowUpRight :size="16" />
       </button>
     </header>
 
-    <!-- ОСНОВНАЯ СЕТКА ДАШБОРДА (Левая широкая часть + Правая колонка с маскотом и кругом чувств) -->
+    <!-- ПЛАШКА ЭКСТРЕННОЙ ПОМОЩИ (появляется, если 2-3 дня в календаре стоит «Устал» или «На грани») -->
+    <div v-if="needsEmergencyHelp" class="emergency-banner">
+      <div class="emergency-left">
+        <div class="emergency-icon">
+          <AlertCircle :size="22" />
+        </div>
+        <div>
+          <h3 class="emergency-title">Видим, что последние дни были тяжёлыми</h3>
+          <p class="emergency-desc">
+            Вот короткое упражнение «{{ emergencyExercise.title }}» на 3 минуты, чтобы выдохнуть прямо сейчас.
+          </p>
+        </div>
+      </div>
+      <button type="button" class="emergency-btn" @click="openMaterialModal(emergencyExercise)">
+        Открыть упражнение
+      </button>
+    </div>
+
     <div class="dashboard-grid">
-      <!-- ЛЕВАЯ ЧАСТЬ -->
+      <!-- ЛЕВАЯ КОЛОНКА -->
       <div class="left-column">
-        <!-- 1. КАРТОЧКА ПРОГРЕССА ПРОХОЖДЕНИЯ САЙТА -->
-        <section class="dash-card progress-card">
-          <div class="progress-top">
+        <!-- 1. БЛОК «ВАШ ТЕКУЩИЙ ФОКУС» (статус по тесту) -->
+        <section class="dash-card focus-card">
+          <div class="focus-top">
             <div>
-              <span class="card-eyebrow">Степень прохождения сайта</span>
-              <h2 class="progress-value">{{ siteProgressPercent }}%</h2>
+              <span class="card-eyebrow">Ваш текущий фокус</span>
+              <h2 class="focus-title">
+                {{ currentStageMeta ? currentStageMeta.focusLabel : 'Диагностика ещё не пройдена' }}
+              </h2>
             </div>
-            <div class="progress-metrics">
-              <div class="metric-pill">
-                <Calendar :size="15" />
-                <span>Дней в дневнике: <strong>{{ Object.keys(diaryEntries).length }}</strong></span>
-              </div>
-              <div class="metric-pill">
-                <Heart :size="15" />
-                <span>В избранном: <strong>{{ favoriteIds.length }}</strong></span>
-              </div>
-            </div>
+
+            <button type="button" class="retake-btn" @click="isRetakeModalOpen = true">
+              <RotateCcw :size="15" />
+              <span>{{ currentStage === 0 ? 'Пройти тест' : 'Пройти тест заново' }}</span>
+            </button>
           </div>
 
-          <!-- Полоса прогресса -->
-          <div class="progress-bar-track">
-            <div class="progress-bar-fill" :style="{ width: siteProgressPercent + '%' }"></div>
-          </div>
-          <p class="progress-hint">{{ userBio }}</p>
+          <p class="focus-summary">
+            {{
+              currentStageMeta
+                ? currentStageMeta.summary
+                : 'Пройдите короткую диагностику за 2 минуты, чтобы мы настроили ленту материалов под ваше состояние.'
+            }}
+          </p>
         </section>
 
-        <!-- 2. БЛОК ДОСТИЖЕНИЙ -->
-        <section class="dash-card">
-          <div class="card-header-row">
-            <h2 class="card-heading">Достижения</h2>
-            <Award :size="18" class="muted-icon" />
-          </div>
+        <!-- 2. ТРЕКЕР ЕЖЕДНЕВНЫХ ПРИВЫЧЕК -->
+                <!-- 2. ТРЕКЕР ПРИВЫЧЕК ПО ДНЯМ НЕДЕЛИ (КАК НА РЕФЕРЕНСЕ) -->
+        <section class="dash-card habit-tracker-card">
+          <!-- Шапка карточки трекера -->
+          <div class="tracker-banner-header">
+            <div class="tracker-title-group">
+              <CheckCircle2 :size="20" />
+              <h2 class="tracker-banner-title">ТРЕКЕР ПРИВЫЧЕК</h2>
+            </div>
 
-          <div class="achievements-grid">
-            <div
-              v-for="ach in achievements"
-              :key="ach.id"
-              class="achievement-item"
-              :class="{ unlocked: ach.unlocked }"
+            <button
+              type="button"
+              class="add-habit-btn"
+              @click="isAddHabitOpen = !isAddHabitOpen"
             >
-              <div class="ach-badge">
-                <Sparkles :size="16" />
-              </div>
-              <div>
-                <h3 class="ach-title">{{ ach.title }}</h3>
-                <p class="ach-desc">{{ ach.desc }}</p>
+              <Plus :size="16" />
+              <span>Добавить привычку</span>
+            </button>
+          </div>
+
+          <!-- Панель добавления новой или рекомендательной привычки -->
+          <div v-if="isAddHabitOpen" class="add-habit-drawer">
+            <div class="add-input-row">
+              <input
+                v-model="newHabitText"
+                type="text"
+                placeholder="Например: Ложиться спать до 23:00..."
+                @keyup.enter="addHabit()"
+              />
+              <button type="button" class="confirm-add-btn" @click="addHabit()">
+                Добавить
+              </button>
+            </div>
+
+            <div class="presets-block">
+              <span class="presets-label">Рекомендательные привычки (нажмите, чтобы добавить):</span>
+              <div class="presets-chips">
+                <button
+                  v-for="preset in recommendedPresets"
+                  :key="preset"
+                  type="button"
+                  class="preset-chip"
+                  @click="addHabit(preset, true)"
+                >
+                  + {{ preset }}
+                </button>
               </div>
             </div>
           </div>
+
+          <!-- Таблица: Привычка слева + 7 кружочков дней недели справа -->
+          <div class="tracker-table">
+            <div class="tracker-table-head">
+              <span class="col-habit-label">ПРИВЫЧКА</span>
+              <div class="col-days-head">
+                <span v-for="d in weekDayLabels" :key="d" class="day-letter">{{ d }}</span>
+              </div>
+              <span class="col-action-space"></span>
+            </div>
+
+            <div
+              v-for="habit in appData.habits"
+              :key="habit.id"
+              class="tracker-row"
+            >
+              <div class="habit-name-cell">
+                <span class="habit-name-text">{{ habit.text }}</span>
+                <span v-if="habit.isRecommended" class="rec-tag">Рекомендуем</span>
+              </div>
+
+              <div class="habit-dots-cell">
+                <button
+                  v-for="(isDone, dIdx) in (habit.days || [false, false, false, false, false, false, false])"
+                  :key="dIdx"
+                  type="button"
+                  class="day-circle-btn"
+                  :class="{ checked: isDone }"
+                  :title="`${weekDayLabels[dIdx]}: ${isDone ? 'Выполнено' : 'Отметить'}`"
+                  @click="toggleHabitDay(habit.id, dIdx)"
+                ></button>
+              </div>
+
+              <button
+                type="button"
+                class="remove-habit-btn"
+                title="Удалить привычку"
+                @click="removeHabit(habit.id)"
+              >
+                <Trash2 :size="14" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Нижняя мотивирующая подпись как на скриншоте -->
+          <div class="tracker-footer-note">
+            Регулярные маленькие шаги восстанавливают ресурс лучше редких выходных.
+          </div>
         </section>
 
-        <!-- 3. ПОСЛЕДНЕЕ ЧИТАЛИ / ИЗУЧАЛИ (как Saved & Favorites на референсе) -->
+
+        <!-- 3. РЕКОМЕНДОВАНО ДЛЯ ВАС (подтягивает материалы под burnoutStage) -->
         <section class="dash-card">
           <div class="card-header-row">
-            <h2 class="card-heading">Недавно открывали</h2>
+            <h2 class="card-heading">Рекомендовано для вас</h2>
             <button type="button" class="link-arrow-btn" @click="router.push('/app/articles')">
               <span>Все материалы</span>
               <ArrowUpRight :size="16" />
@@ -259,66 +389,42 @@ const recentActivity = [
 
           <div class="recent-list">
             <div
-              v-for="item in recentActivity"
+              v-for="item in recommendedMaterials"
               :key="item.id"
               class="recent-row"
-              @click="router.push('/app/articles')"
+              @click="openMaterialModal(item)"
             >
               <div class="recent-icon-box">
                 <BookOpen :size="16" />
               </div>
               <div class="recent-info">
                 <h4 class="recent-title">{{ item.title }}</h4>
-                <span class="recent-meta">{{ item.category }}</span>
+                <span class="recent-meta">{{ item.badge }}</span>
               </div>
-              <span class="recent-time">{{ item.time }}</span>
+              <span class="recent-time">{{ item.duration }}</span>
             </div>
           </div>
         </section>
       </div>
 
-      <!-- ПРАВАЯ КОЛОНКА (Маскот/Фото + История + Круговая диаграмма чувств) -->
+      <!-- ПРАВАЯ КОЛОНКА (Маскот/Фото + Круговая диаграмма чувств) -->
       <div class="right-column">
-        <!-- 1. КАРТОЧКА МАСКОТА ИЛИ ФОТО ПОЛЬЗОВАТЕЛЯ -->
+        <!-- Карточка маскота / фото -->
         <section class="dash-card mascot-card">
           <div class="mascot-box">
-            <img v-if="avatarUrl" :src="avatarUrl" alt="Фото профиля" class="mascot-photo" />
+            <img v-if="appData.avatarUrl" :src="appData.avatarUrl" alt="Фото" class="mascot-photo" />
             <div v-else class="mascot-placeholder">
               <ImageIcon :size="28" />
               <span>Место для маскота<br />или фото профиля</span>
             </div>
           </div>
           <div class="mascot-caption">
-            <strong>{{ userName }}</strong>
-            <span>Участник Переменки</span>
+            <strong>{{ appData.userName }}</strong>
+            <span>{{ currentStage > 0 ? `Стадия ${currentStage}` : 'Новый участник' }}</span>
           </div>
         </section>
 
-        <!-- 2. ИСТОРИЯ НАСТРОЕНИЯ ИЗ КАЛЕНДАРЯ (как Mood History на референсе) -->
-        <section class="dash-card">
-          <div class="card-header-row">
-            <h2 class="card-heading">История настроения</h2>
-            <button type="button" class="link-arrow-btn" @click="router.push('/app/calendar')">
-              <span>Календарь</span>
-              <ArrowUpRight :size="15" />
-            </button>
-          </div>
-
-          <div class="mood-history-row">
-            <div v-for="day in recentDays" :key="day.key" class="history-day-col">
-              <div
-                class="history-square"
-                :style="{ backgroundColor: day.moodColor }"
-                :title="`${day.dayNum}: ${day.moodLabel}`"
-              >
-                <span class="history-day-num">{{ day.dayNum }}</span>
-              </div>
-              <span class="history-weekday">{{ day.weekDay }}</span>
-            </div>
-          </div>
-        </section>
-
-                <!-- 3. КРУГОВАЯ ДИАГРАММА ЧУВСТВ (ТОЧНО КАК НА РЕФЕРЕНСЕ) -->
+        <!-- Круговая диаграмма чувств с дугой как на референсе -->
         <section class="dash-card reflection-card">
           <div class="reflection-top">
             <div>
@@ -335,12 +441,9 @@ const recentActivity = [
             </button>
           </div>
 
-          <!-- Виджет с дугой иконок сверху и кольцом-диаграммой внизу -->
           <div class="reflection-dial-area">
-            <!-- Пунктирная дуга за иконками -->
             <div class="arc-dashed-line"></div>
 
-            <!-- 5 карточек-заглушек под фото настроений по дуге -->
             <div class="arc-moods-row">
               <button
                 v-for="(m, idx) in moodsList"
@@ -357,21 +460,16 @@ const recentActivity = [
               </button>
             </div>
 
-            <!-- Большое внешнее кольцо с 4 подписями по сторонам и бубликом в центре -->
             <div class="outer-wheel" :style="{ borderColor: activeMoodObj.color }">
-              <!-- Маленький указатель сверху -->
               <span class="wheel-pointer" :style="{ backgroundColor: activeMoodObj.color }"></span>
-
-              <!-- 4 подписи внутри большого круга как на скриншоте -->
               <span class="wheel-label top">ОТЛИЧНО</span>
-              <span class="wheel-label right">УСТАЛОСТЬ</span>
-              <span class="wheel-label bottom">ГРУСТНО</span>
-              <span class="wheel-label left">СПОКОЙНО</span>
+              <span class="wheel-label right">УСТАЛ</span>
+              <span class="wheel-label bottom">НА ГРАНИ</span>
+              <span class="wheel-label left">НОРМАЛЬНО</span>
 
-              <!-- Внутренняя кольцевая диаграмма статистики из календаря -->
               <div class="inner-donut" :style="donutChartStyle">
                 <div class="inner-donut-center">
-                  <span class="center-caption">Настроение</span>
+                  <span class="center-caption">Сегодня</span>
                   <strong class="center-value" :style="{ color: activeMoodObj.color }">
                     {{ activeMoodObj.label }}
                   </strong>
@@ -380,15 +478,29 @@ const recentActivity = [
             </div>
           </div>
 
-          <!-- Широкая кнопка сохранения внизу -->
           <button type="button" class="save-mood-wide-btn" @click="saveTodayMood">
             <Check v-if="moodSavedToast" :size="16" />
             <span>{{ moodSavedToast ? 'Сохранено в календарь' : 'Сохранить настроение' }}</span>
           </button>
         </section>
-
       </div>
     </div>
+
+    <!-- Модалка перепрохождения теста внутри кабинета -->
+    <BurnoutTestModal
+      :is-open="isRetakeModalOpen"
+      @close="isRetakeModalOpen = false; refreshUserData()"
+      @open-register="isRetakeModalOpen = false; refreshUserData()"
+    />
+
+    <!-- Модалка чтения рекомендованного материала -->
+    <ContentPreviewModal
+      :is-open="isPreviewOpen"
+      :item="activeMaterial"
+      :is-favorite="activeMaterial ? appData.favoriteIds.includes(activeMaterial.id) : false"
+      @close="isPreviewOpen = false"
+      @toggle-favorite="toggleFavoriteMaterial"
+    />
   </div>
 </template>
 <style scoped>
@@ -396,13 +508,12 @@ const recentActivity = [
   width: 100%;
 }
 
-/* --- Верхнее приветствие --- */
 .welcome-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .welcome-title {
@@ -432,11 +543,63 @@ const recentActivity = [
   cursor: pointer;
 }
 
-.edit-profile-pill:hover {
-  border-color: var(--text-primary, #111827);
+/* Плашка экстренной помощи */
+.emergency-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  background-color: rgba(251, 146, 60, 0.14);
+  border: 2px solid #f97316;
+  border-radius: 22px;
 }
 
-/* --- Двухколоночная сетка дашборда --- */
+.emergency-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.emergency-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #f97316;
+  color: #ffffff;
+}
+
+.emergency-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary, #111827);
+}
+
+.emergency-desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary, #4b5563);
+}
+
+.emergency-btn {
+  flex-shrink: 0;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #f97316;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* Сетка дашборда */
 .dashboard-grid {
   display: grid;
   grid-template-columns: 1.45fr 1fr;
@@ -456,14 +619,13 @@ const recentActivity = [
   background-color: var(--bg-card, #ffffff);
   border: 1px solid var(--border-color, #e5e7eb);
   border-radius: 26px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
 }
 
 .card-header-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .card-heading {
@@ -473,10 +635,276 @@ const recentActivity = [
   color: var(--text-primary, #111827);
 }
 
-.muted-icon {
+/* Блок текущего фокуса */
+.focus-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.card-eyebrow {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary, #6b7280);
+  margin-bottom: 4px;
+}
+
+.focus-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary, #111827);
+}
+
+.retake-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, #111827);
+  background-color: var(--bg-subtle, #f3f4f6);
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.focus-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary, #4b5563);
+}
+
+/* Трекер привычек */
+/* --- Трекер привычек по дням недели (как на референсе) --- */
+.habit-tracker-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.tracker-banner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+  background-color: var(--bg-subtle, #f3f4f6);
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.tracker-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-primary, #111827);
+}
+
+.tracker-banner-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.add-habit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--btn-text, #ffffff);
+  background-color: var(--btn-bg, #111827);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* Выдвижная панель добавления привычки */
+.add-habit-drawer {
+  padding: 18px 24px;
+  background-color: var(--bg-card, #ffffff);
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.add-input-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.add-input-row input {
+  flex: 1;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--text-primary, #111827);
+  background-color: var(--bg-subtle, #f9fafb);
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 12px;
+  outline: none;
+}
+
+.confirm-add-btn {
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--btn-text, #ffffff);
+  background-color: var(--btn-bg, #111827);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.presets-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-secondary, #6b7280);
 }
 
+.presets-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-chip {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary, #374151);
+  background-color: var(--bg-subtle, #f3f4f6);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.preset-chip:hover {
+  border-color: var(--text-primary, #111827);
+}
+
+/* Таблица привычек и кружочков */
+.tracker-table {
+  padding: 16px 24px 8px;
+}
+
+.tracker-table-head {
+  display: grid;
+  grid-template-columns: 1fr auto 24px;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color, #f3f4f6);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-secondary, #6b7280);
+}
+
+.col-days-head {
+  display: grid;
+  grid-template-columns: repeat(7, 24px);
+  gap: 8px;
+  text-align: center;
+}
+
+.tracker-row {
+  display: grid;
+  grid-template-columns: 1fr auto 24px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-color, #f3f4f6);
+}
+
+.habit-name-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.habit-name-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary, #111827);
+}
+
+.rec-tag {
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-secondary, #4b5563);
+  background-color: var(--bg-subtle, #f3f4f6);
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 999px;
+}
+
+.habit-dots-cell {
+  display: grid;
+  grid-template-columns: repeat(7, 24px);
+  gap: 8px;
+  justify-items: center;
+}
+
+.day-circle-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: transparent;
+  border: 2px solid var(--border-color, #9ca3af);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.day-circle-btn:hover {
+  border-color: var(--text-primary, #111827);
+  transform: scale(1.1);
+}
+
+.day-circle-btn.checked {
+  background-color: var(--text-primary, #111827);
+  border-color: var(--text-primary, #111827);
+}
+
+.remove-habit-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary, #9ca3af);
+  cursor: pointer;
+  padding: 4px;
+}
+
+.remove-habit-btn:hover {
+  color: #dc2626;
+}
+
+.tracker-footer-note {
+  padding: 14px 24px 18px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary, #6b7280);
+}
+
+@media (max-width: 640px) {
+  .tracker-table-head,
+  .tracker-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .col-days-head {
+    display: none;
+  }
+}
+
+/* Рекомендованные материалы */
 .link-arrow-btn {
   display: inline-flex;
   align-items: center;
@@ -489,124 +917,6 @@ const recentActivity = [
   cursor: pointer;
 }
 
-.link-arrow-btn:hover {
-  color: var(--text-primary, #111827);
-}
-
-/* --- 1. Прогресс прохождения сайта --- */
-.progress-top {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.card-eyebrow {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary, #6b7280);
-  margin-bottom: 4px;
-}
-
-.progress-value {
-  margin: 0;
-  font-size: 36px;
-  font-weight: 800;
-  color: var(--text-primary, #111827);
-}
-
-.progress-metrics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.metric-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  font-size: 12px;
-  color: var(--text-secondary, #4b5563);
-  background-color: var(--bg-subtle, #f3f4f6);
-  border-radius: 999px;
-}
-
-.progress-bar-track {
-  width: 100%;
-  height: 12px;
-  background-color: var(--bg-subtle, #f3f4f6);
-  border-radius: 999px;
-  overflow: hidden;
-  margin-bottom: 14px;
-}
-
-.progress-bar-fill {
-  height: 100%;
-  background-color: var(--text-primary, #111827);
-  border-radius: 999px;
-  transition: width 0.35s ease;
-}
-
-.progress-hint {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--text-secondary, #6b7280);
-}
-
-/* --- 2. Достижения --- */
-.achievements-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.achievement-item {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-  background-color: var(--bg-subtle, #f9fafb);
-  border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 18px;
-  opacity: 0.55;
-}
-
-.achievement-item.unlocked {
-  opacity: 1;
-  background-color: var(--bg-card, #ffffff);
-  border-color: var(--text-primary, #111827);
-}
-
-.ach-badge {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background-color: var(--bg-subtle, #f3f4f6);
-  color: var(--text-primary, #111827);
-}
-
-.ach-title {
-  margin: 0 0 4px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-primary, #111827);
-}
-
-.ach-desc {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--text-secondary, #6b7280);
-}
-
-/* --- 3. Недавно открывали --- */
 .recent-list {
   display: flex;
   flex-direction: column;
@@ -622,7 +932,6 @@ const recentActivity = [
   border: 1px solid var(--border-color, #e5e7eb);
   border-radius: 16px;
   cursor: pointer;
-  transition: border-color 0.2s ease;
 }
 
 .recent-row:hover {
@@ -639,7 +948,6 @@ const recentActivity = [
   background-color: var(--bg-card, #ffffff);
   border: 1px solid var(--border-color, #d1d5db);
   border-radius: 12px;
-  color: var(--text-primary, #111827);
 }
 
 .recent-info {
@@ -651,7 +959,6 @@ const recentActivity = [
   margin: 0 0 2px;
   font-size: 14px;
   font-weight: 700;
-  color: var(--text-primary, #111827);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -668,7 +975,7 @@ const recentActivity = [
   color: var(--text-secondary, #6b7280);
 }
 
-/* --- Правая колонка: Маскот / Фото --- */
+/* Правая колонка: Маскот и Круговой виджет */
 .mascot-card {
   display: flex;
   flex-direction: column;
@@ -677,10 +984,10 @@ const recentActivity = [
 }
 
 .mascot-box {
-  width: 160px;
-  height: 160px;
-  margin-bottom: 14px;
-  border-radius: 28px;
+  width: 150px;
+  height: 150px;
+  margin-bottom: 12px;
+  border-radius: 26px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -699,7 +1006,7 @@ const recentActivity = [
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary, #6b7280);
@@ -711,58 +1018,10 @@ const recentActivity = [
   gap: 2px;
 }
 
-.mascot-caption strong {
-  font-size: 17px;
-  color: var(--text-primary, #111827);
-}
-
-.mascot-caption span {
-  font-size: 13px;
-  color: var(--text-secondary, #6b7280);
-}
-
-/* --- История настроения (6 дней) --- */
-.mood-history-row {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
-}
-
-.history-day-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.history-square {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--border-color, #e5e7eb);
-}
-
-.history-day-num {
-  font-size: 13px;
-  font-weight: 700;
-  color: #111827;
-}
-
-.history-weekday {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-secondary, #9ca3af);
-}
-
-/* --- Круговой виджет рефлексии (как на референсе) --- */
 .reflection-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
   margin-bottom: 12px;
 }
 
@@ -773,9 +1032,8 @@ const recentActivity = [
 }
 
 .reflection-note-btn {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -791,30 +1049,27 @@ const recentActivity = [
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 12px;
-  margin-bottom: 22px;
+  padding-top: 10px;
+  margin-bottom: 20px;
 }
 
-/* Пунктирная дуга позади 5 кнопок */
 .arc-dashed-line {
   position: absolute;
-  top: 28px;
-  width: 270px;
-  height: 135px;
+  top: 26px;
+  width: 240px;
+  height: 120px;
   border-top: 2px dashed var(--border-color, #d1d5db);
-  border-radius: 150px 150px 0 0;
+  border-radius: 140px 140px 0 0;
   pointer-events: none;
 }
 
-/* 5 кнопок-заглушек настроения, выстроенных дугой */
 .arc-moods-row {
   position: relative;
   z-index: 2;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: -14px;
+  gap: 16px;
+  margin-bottom: -12px;
 }
 
 .arc-mood-btn {
@@ -826,41 +1081,21 @@ const recentActivity = [
   border: 2px solid var(--border-color, #e5e7eb);
   color: var(--text-secondary, #6b7280);
   cursor: pointer;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
-/* Смещение по высоте для эффекта дуги как на скриншоте */
 .arc-mood-btn.pos-0,
-.arc-mood-btn.pos-4 {
-  transform: translateY(34px);
+.arc-mood-btn.pos-3 {
+  transform: translateY(24px);
 }
 
 .arc-mood-btn.pos-1,
-.arc-mood-btn.pos-3 {
-  transform: translateY(10px);
-}
-
 .arc-mood-btn.pos-2 {
-  transform: translateY(0);
+  transform: translateY(4px);
 }
 
 .arc-mood-btn.active {
   color: #111827;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
-}
-
-.arc-mood-btn.pos-0.active,
-.arc-mood-btn.pos-4.active {
-  transform: translateY(34px) scale(1.12);
-}
-
-.arc-mood-btn.pos-1.active,
-.arc-mood-btn.pos-3.active {
-  transform: translateY(10px) scale(1.12);
-}
-
-.arc-mood-btn.pos-2.active {
-  transform: translateY(0) scale(1.12);
 }
 
 .arc-photo-box {
@@ -870,14 +1105,13 @@ const recentActivity = [
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(255, 255, 255, 0.65);
+  background-color: rgba(255, 255, 255, 0.7);
 }
 
-/* Большое внешнее кольцо с подписями по 4 сторонам */
 .outer-wheel {
   position: relative;
-  width: 230px;
-  height: 230px;
+  width: 220px;
+  height: 220px;
   margin-top: 18px;
   border-radius: 50%;
   border: 3px solid #4ade80;
@@ -885,7 +1119,6 @@ const recentActivity = [
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.25s ease;
 }
 
 .wheel-pointer {
@@ -895,60 +1128,42 @@ const recentActivity = [
   height: 12px;
   border-radius: 3px;
   transform: rotate(45deg);
-  transition: background-color 0.25s ease;
 }
 
 .wheel-label {
   position: absolute;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.04em;
   color: var(--text-secondary, #6b7280);
 }
 
-.wheel-label.top {
-  top: 14px;
-}
+.wheel-label.top { top: 14px; }
+.wheel-label.bottom { bottom: 14px; }
+.wheel-label.left { left: 10px; }
+.wheel-label.right { right: 12px; }
 
-.wheel-label.bottom {
-  bottom: 14px;
-}
-
-.wheel-label.left {
-  left: 12px;
-}
-
-.wheel-label.right {
-  right: 10px;
-}
-
-/* Внутренний бублик-диаграмма */
 .inner-donut {
-  width: 112px;
-  height: 112px;
+  width: 110px;
+  height: 110px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.3s ease;
 }
 
 .inner-donut-center {
-  width: 74px;
-  height: 74px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   background-color: var(--bg-card, #ffffff);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .center-caption {
   font-size: 10px;
-  font-weight: 600;
   color: var(--text-secondary, #6b7280);
 }
 
@@ -957,10 +1172,9 @@ const recentActivity = [
   font-weight: 800;
 }
 
-/* Широкая кнопка сохранения */
 .save-mood-wide-btn {
   width: 100%;
-  padding: 13px 18px;
+  padding: 12px 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -972,30 +1186,11 @@ const recentActivity = [
   border: none;
   border-radius: 999px;
   cursor: pointer;
-  transition: opacity 0.2s ease;
 }
-
-.save-mood-wide-btn:hover {
-  opacity: 0.9;
-}
-
-
 
 @media (max-width: 1024px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
   }
 }
-
-@media (max-width: 640px) {
-  .achievements-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .welcome-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
 </style>
-

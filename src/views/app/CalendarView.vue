@@ -2,15 +2,17 @@
 import { ref, computed } from 'vue'
 import { ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-vue-next'
 import DayDiaryModal, { type DayEntry, type MoodOption } from '@/components/modals/DayDiaryModal.vue'
+import { getAppData, updateAppData } from '@/data/storage'
+
 
 // Варианты настроения (позже сюда подставим пути к вашим фото)
 const moodOptions: MoodOption[] = [
-  { id: 'great', label: 'Отлично' },
-  { id: 'calm', label: 'Спокойно' },
+  { id: 'good', label: 'Отлично' },
   { id: 'normal', label: 'Нормально' },
-  { id: 'tired', label: 'Усталость' },
-  { id: 'sad', label: 'Грустно' }
+  { id: 'tired', label: 'Устал' },
+  { id: 'critical', label: 'На грани' }
 ]
+
 
 const weekDays = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС']
 const monthNames = [
@@ -54,13 +56,8 @@ const nextMonth = () => {
 }
 
 // Записи дневника из памяти браузера (ключ: 'YYYY-MM-DD')
-const entriesMap = ref<Record<string, DayEntry>>(
-  JSON.parse(localStorage.getItem('peremenka_diary') || '{}')
-)
+const entriesMap = ref(getAppData().calendarEntries)
 
-const saveEntriesToStorage = () => {
-  localStorage.setItem('peremenka_diary', JSON.stringify(entriesMap.value))
-}
 
 // Формируем ячейки сетки месяца (с пустыми отступами до 1-го числа, как на референсе)
 interface CalendarCell {
@@ -118,13 +115,16 @@ const openDayModal = (cell: CalendarCell) => {
 }
 
 const handleSaveEntry = (entry: DayEntry) => {
-  entriesMap.value[entry.dateKey] = entry
-  saveEntriesToStorage()
+  entriesMap.value[entry.dateKey] = {
+    mood: entry.moodId as 'good' | 'normal' | 'tired' | 'critical',
+    note: entry.note
+  }
+  updateAppData({ calendarEntries: entriesMap.value })
 }
 
 const handleDeleteEntry = (dateKey: string) => {
   delete entriesMap.value[dateKey]
-  saveEntriesToStorage()
+  updateAppData({ calendarEntries: entriesMap.value })
 }
 </script>
 
@@ -182,7 +182,7 @@ const handleDeleteEntry = (dateKey: string) => {
             <div v-if="entriesMap[cell.dateKey]" class="entry-preview">
               <div class="mini-mood-icon">
                 <ImageIcon :size="13" />
-                <span>{{ getMoodLabel(entriesMap[cell.dateKey]!.moodId) }}</span>
+                <span>{{ getMoodLabel(entriesMap[cell.dateKey]!.mood) }}</span>
               </div>
               <p v-if="entriesMap[cell.dateKey]!.note" class="entry-snippet">
                 {{ entriesMap[cell.dateKey]!.note }}
@@ -199,7 +199,7 @@ const handleDeleteEntry = (dateKey: string) => {
       :date-key="activeDateKey"
       :formatted-date="activeFormattedDate"
       :moods="moodOptions"
-      :existing-entry="entriesMap[activeDateKey] || null"
+      :existing-entry="entriesMap[activeDateKey] ? { dateKey: activeDateKey, moodId: entriesMap[activeDateKey]!.mood, note: entriesMap[activeDateKey]!.note } : null"
       @close="isModalOpen = false"
       @save="handleSaveEntry"
       @delete="handleDeleteEntry"

@@ -5,6 +5,7 @@ import AccountView from '../views/app/AccountView.vue'
 import CalendarView from '../views/app/CalendarView.vue'
 import ArticlesView from '../views/app/ArticlesView.vue'
 import SettingsView from '../views/app/SettingsView.vue'
+import { getAppData } from '../data/storage'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -26,6 +27,14 @@ const router = createRouter({
       ],
     },
   ],
+})
+
+// Защита закрытой зоны: без регистрации (isRegistered === false) не пускаем в /app
+router.beforeEach((to) => {
+  const data = getAppData()
+  if (to.meta.requiresAuth && !data.isRegistered) {
+    return { path: '/' }
+  }
 })
 
 export default router

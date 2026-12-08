@@ -1,113 +1,70 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import AppHeader from '@/components/AppHeader.vue'
-import SquareInfoModal from '@/components/modals/SquareInfoModal.vue'
-import AuthModal from '@/components/modals/AuthModal.vue'
-import AppFooter from '@/components/AppFooter.vue'
 import { useRouter } from 'vue-router'
+import { ClipboardCheck, ListChecks, Sparkles, TrendingUp, ArrowUpRight } from 'lucide-vue-next'
+import AppHeader from '@/components/AppHeader.vue'
+import AppFooter from '@/components/AppFooter.vue'
+import AuthModal from '@/components/modals/AuthModal.vue'
+import BurnoutTestModal from '@/components/modals/BurnoutTestModal.vue'
+import { getAppData } from '@/data/storage'
+import SquareInfoModal from '@/components/modals/SquareInfoModal.vue'
 
+const router = useRouter()
+const isUserRegistered = ref(getAppData().isRegistered)
 
-interface ModalCardItem {
-  id: number
-  title: string
-  description: string
-}
-
-// 1. Данные для слайдера из 6 квадратов
-const squareItems = ref<ModalCardItem[]>([
-  { id: 1, title: 'Элемент 1', description: 'Здесь будет подробное описание первого квадрата после наполнения контентом.' },
-  { id: 2, title: 'Элемент 2', description: 'Здесь будет подробное описание второго квадрата после наполнения контентом.' },
-  { id: 3, title: 'Элемент 3', description: 'Здесь будет подробное описание третьего квадрата после наполнения контентом.' },
-  { id: 4, title: 'Элемент 4', description: 'Здесь будет подробное описание четвёртого квадрата после наполнения контентом.' },
-  { id: 5, title: 'Элемент 5', description: 'Здесь будет подробное описание пятого квадрата после наполнения контентом.' },
-  { id: 6, title: 'Элемент 6', description: 'Здесь будет подробное описание шестого квадрата после наполнения контентом.' },
-])
-
-// 2. Данные для 3 прямоугольных карточек в декоративной рамке
-const featureCards = ref<ModalCardItem[]>([
+// 4 шага пути учителя на сайте (шахматная блок-схема с SVG-кривой)
+const roadmapSteps = [
   {
-    id: 101,
-    title: 'Заголовок карточки 1',
-    description: 'Краткое описание первой карточки в две строки. Подробности откроются по кнопке.'
+    step: '01',
+    title: 'Экспресс-тест',
+    desc: '8 коротких вопросов за 2 минуты без регистрации определят ваш текущий уровень усталости.',
+    icon: ClipboardCheck
   },
   {
-    id: 102,
-    title: 'Заголовок карточки 2',
-    description: 'Краткое описание второй карточки в две строки. Подробности откроются по кнопке.'
+    step: '02',
+    title: 'Личные задания',
+    desc: 'Система подберёт мягкие ежедневные привычки и план под вашу стадию выгорания.',
+    icon: ListChecks
   },
   {
-    id: 103,
-    title: 'Заголовок карточки 3',
-    description: 'Краткое описание третьей карточки в две строки. Подробности откроются по кнопке.'
+    step: '03',
+    title: 'Упражнения на перемене',
+    desc: 'Короткие практики на 3–5 минут, которые можно сделать прямо между уроками.',
+    icon: Sparkles
   },
-])
+  {
+    step: '04',
+    title: 'Ваш результат',
+    desc: 'Дневник настроения в календаре и наглядная динамика восстановления сил.',
+    icon: TrendingUp
+  }
+]
 
-// Логика слайдера квадратов (показываем 4 из 6)
-const startIndex = ref(0)
-const visibleCount = 4
-
-const visibleSquares = computed(() => {
-  return squareItems.value.slice(startIndex.value, startIndex.value + visibleCount)
-})
-
-const canSlidePrev = computed(() => startIndex.value > 0)
-const canSlideNext = computed(() => startIndex.value + visibleCount < squareItems.value.length)
-
-const slidePrev = () => {
-  if (canSlidePrev.value) startIndex.value--
-}
-
-const slideNext = () => {
-  if (canSlideNext.value) startIndex.value++
-}
-
-// Общая логика модального окна (работает и для квадратов, и для прямоугольных карточек)
-const isModalOpen = ref(false)
-const selectedItem = ref<ModalCardItem | null>(null)
-
-const openInfoModal = (item: ModalCardItem) => {
-  selectedItem.value = item
-  isModalOpen.value = true
-}
-
-const closeInfoModal = () => {
-  isModalOpen.value = false
-}
-
-// 3. Данные и логика для слайдера цитат
-interface QuoteItem {
-  id: number
-  tag: string
-  beforeHighlight: string
-  highlight: string
-  afterHighlight: string
-  subtext: string
-}
-
-const quotes = ref<QuoteItem[]>([
+// Слайдер живых ситуаций / цитат учителей
+const quotes = ref([
   {
     id: 1,
-    tag: '- Цитата или категория 1 -',
-    beforeHighlight: 'Здесь будет первая вдохновляющая фраза для ',
-    highlight: 'Переменки',
-    afterHighlight: ' в две аккуратные строки',
-    subtext: 'Дополнительная подпись или автор цитаты в две строки'
+    tag: '- Знакомая ситуация 1 -',
+    beforeHighlight: 'Вечером сил не остаётся даже на ',
+    highlight: 'проверку тетрадей',
+    afterHighlight: ', а впереди ещё подготовка к завтрашним урокам',
+    subtext: 'Узнаёте себя? Это первый сигнал эмоционального истощения.'
   },
   {
     id: 2,
-    tag: '- Цитата или категория 2 -',
-    beforeHighlight: 'Второй слайд с важной мыслью о проекте ',
-    highlight: 'Переменка',
-    afterHighlight: ' для участников',
-    subtext: 'Краткое пояснение под основной цитатой'
+    tag: '- Знакомая ситуация 2 -',
+    beforeHighlight: 'Начали раздражать обычные ',
+    highlight: 'вопросы учеников',
+    afterHighlight: ', хотя раньше вы искренне любили свою работу',
+    subtext: 'Раздражение — защитная реакция психики на хроническую перегрузку.'
   },
   {
     id: 3,
-    tag: '- Цитата или категория 3 -',
-    beforeHighlight: 'Третий пример цитаты с акцентом на ',
-    highlight: 'главном слове',
-    afterHighlight: ' по центру блока',
-    subtext: 'Ещё одна подпись снизу'
+    tag: '- Знакомая ситуация 3 -',
+    beforeHighlight: 'Выходные пролетают за один миг, а в понедельник ',
+    highlight: 'усталость остаётся',
+    afterHighlight: ' такой же, как в пятницу вечером',
+    subtext: 'Пройдите диагностику за 2 минуты, чтобы подобрать бережный режим.'
   }
 ])
 
@@ -115,181 +72,259 @@ const currentQuoteIndex = ref(0)
 const activeQuote = computed(() => quotes.value[currentQuoteIndex.value]!)
 
 const prevQuote = () => {
-  currentQuoteIndex.value =
-    (currentQuoteIndex.value - 1 + quotes.value.length) % quotes.value.length
+  currentQuoteIndex.value = (currentQuoteIndex.value - 1 + quotes.value.length) % quotes.value.length
 }
 
 const nextQuote = () => {
   currentQuoteIndex.value = (currentQuoteIndex.value + 1) % quotes.value.length
 }
 
-// Логика модального окна входа/регистрации
+// Модальные окна
+const isTestModalOpen = ref(false)
 const isAuthModalOpen = ref(false)
+const authInitialMode = ref<'login' | 'register'>('login')
 
-const handleOpenLogin = () => {
+const openLogin = () => {
+  if (getAppData().isRegistered) {
+    router.push('/app/account')
+    return
+  }
+  authInitialMode.value = 'login'
   isAuthModalOpen.value = true
 }
 
-const router = useRouter()
-
-const handleAuthSuccess = (userData: { name: string; email: string }) => {
-  alert(`Добро пожаловать, ${userData.name}!`)
-  router.push('/app')
+const openRegisterFromTest = () => {
+  authInitialMode.value = 'register'
+  isAuthModalOpen.value = true
 }
 
+const handleAuthSuccess = () => {
+  router.push('/app/account')
+}
 
-const handleMainAction = () => {
-  alert('Клик по главной кнопке первого экрана')
+interface FramedCardItem {
+  id: number
+  title: string
+  description: string
+}
+
+const featureCards = ref<FramedCardItem[]>([
+  {
+    id: 1,
+    title: 'Точная оценка состояния',
+    description: 'Определяем вашу текущую стадию усталости без сложных медицинских терминов.'
+  },
+  {
+    id: 2,
+    title: 'Дневник школьной нагрузки',
+    description: 'Помогает увидеть, какие дни и задачи забирают больше всего энергии.'
+  },
+  {
+    id: 3,
+    title: 'Поддержка под ваш ритм',
+    description: 'Подбираем только те статьи и паузы, которые реально успеть на перемене.'
+  }
+])
+
+const isCardModalOpen = ref(false)
+const selectedCard = ref<FramedCardItem | null>(null)
+
+const openCardModal = (card: FramedCardItem) => {
+  selectedCard.value = card
+  isCardModalOpen.value = true
 }
 </script>
 
 <template>
   <div id="top" class="home-page">
-    <AppHeader @open-login="handleOpenLogin" />
+    <AppHeader @open-login="openLogin" />
 
     <main class="main-container">
-      <!-- 1. ПЕРВЫЙ ЭКРАН (HERO) -->
+      <!-- 1. ГЛАВНЫЙ ЭКРАН (HERO — КРЮЧОК ДЛЯ УЧИТЕЛЯ) -->
       <section class="hero-section">
         <div class="hero-top-tags">
-          <span class="tag-pill">Тег 1</span>
+          <span class="tag-pill">Пространство поддержки педагогов</span>
           <span class="tag-pill">2026</span>
         </div>
 
         <div class="hero-center">
           <div class="image-placeholder">
-            Место для картинки
+            Место для иллюстрации / маскота
           </div>
 
           <h1 class="hero-title">
-            Главный заголовок <span class="inline-badge">★</span> вашего сайта<br />
-            в две или три строки
+            Усталость после уроков — это норма,<br />
+            <span class="inline-badge">выгорание</span> — сигнал остановиться
           </h1>
+
+          <p class="hero-lead">
+            Узнайте свой уровень эмоционального ресурса за 2 минуты и получите персональный план восстановления
+          </p>
         </div>
 
         <div class="hero-bottom">
           <div class="hero-stats">
-            <p class="stats-subtitle">Краткое описание или подпись</p>
-            <p class="stats-item">100+ УЧАСТНИКОВ</p>
-            <p class="stats-item">50+ МАТЕРИАЛОВ</p>
+            <p class="stats-subtitle">Быстрая самодиагностика без регистрации</p>
+            <p class="stats-item">8 КОРОТКИХ ВОПРОСОВ</p>
+            <p class="stats-item">ПЕРСОНАЛЬНЫЕ ПРАКТИКИ НА 3 МИНУТЫ</p>
           </div>
 
-          <button type="button" class="hero-cta-btn" @click="handleMainAction">
-            <span>Начать</span>
-            <span class="btn-icon">↗</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- 2. СЛАЙДЕР ИЗ 6 КВАДРАТОВ (ОТОБРАЖАЮТСЯ ПО 4) -->
-      <section id="about" class="squares-slider-section">
-        <button
-          type="button"
-          class="slider-arrow-btn"
-          :disabled="!canSlidePrev"
-          aria-label="Назад"
-          @click="slidePrev"
-        >
-          ←
-        </button>
-
-        <div class="squares-grid">
           <button
-            v-for="item in visibleSquares"
-            :key="item.id"
+            v-if="!isUserRegistered"
             type="button"
-            class="square-card-btn"
-            @click="openInfoModal(item)"
+            class="hero-cta-btn"
+            @click="isTestModalOpen = true"
           >
-            <div class="transparent-photo-placeholder">
-              Фото {{ item.id }}<br />
-              <span>(без фона)</span>
-            </div>
+            <span>Проверить уровень выгорания (2 минуты)</span>
+            <span class="btn-icon"><ArrowUpRight :size="18" /></span>
+          </button>
+
+          <button
+            v-else
+            type="button"
+            class="hero-cta-btn"
+            @click="router.push('/app/account')"
+          >
+            <span>Перейти в личный кабинет</span>
+            <span class="btn-icon"><ArrowUpRight :size="18" /></span>
           </button>
         </div>
-
-        <button
-          type="button"
-          class="slider-arrow-btn"
-          :disabled="!canSlideNext"
-          aria-label="Вперёд"
-          @click="slideNext"
-        >
-          →
-        </button>
       </section>
 
-      <!-- 3. ВЫДЕЛЕННАЯ ЗОНА С ДЕКОРАТИВНЫМ ОБОДКОМ И 3 ПРЯМОУГОЛЬНЫМИ КАРТОЧКАМИ -->
+      <!-- 2. БЛОК-СХЕМА ПУТИ УЧИТЕЛЯ (4 КАРТОЧКИ В ШАХМАТНОМ ПОРЯДКЕ + SVG-КРИВАЯ) -->
+      <section id="about" class="roadmap-section">
+        <div class="roadmap-header">
+          <h2 class="section-title">Как устроен ваш путь в Переменке</h2>
+          <p class="section-subtitle">От честной диагностики состояния до спокойных рабочих будней</p>
+        </div>
+
+        <div class="roadmap-canvas">
+          <!-- Плавная пунктирная SVG-кривая со стрелками, соединяющая 4 карточки -->
+          <svg
+            class="roadmap-svg-line"
+            viewBox="0 0 1100 260"
+            fill="none"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <marker
+                id="arrowhead"
+                markerWidth="10"
+                markerHeight="7"
+                refX="8"
+                refY="3.5"
+                orient="auto"
+              >
+                <polygon points="0 0, 10 3.5, 0 7" fill="#111827" />
+              </marker>
+            </defs>
+
+            <!-- Дуга 1 -> 2 (сверху вниз) -->
+            <path
+              d="M 140 70 C 230 70, 260 190, 360 190"
+              stroke="#6b7280"
+              stroke-width="2.5"
+              stroke-dasharray="7 7"
+              marker-end="url(#arrowhead)"
+            />
+            <!-- Дуга 2 -> 3 (снизу вверх) -->
+            <path
+              d="M 430 190 C 520 190, 550 70, 650 70"
+              stroke="#6b7280"
+              stroke-width="2.5"
+              stroke-dasharray="7 7"
+              marker-end="url(#arrowhead)"
+            />
+            <!-- Дуга 3 -> 4 (сверху вниз) -->
+            <path
+              d="M 720 70 C 810 70, 840 190, 940 190"
+              stroke="#6b7280"
+              stroke-width="2.5"
+              stroke-dasharray="7 7"
+              marker-end="url(#arrowhead)"
+            />
+          </svg>
+
+          <!-- 4 карточки в шахматном порядке -->
+          <div class="roadmap-grid">
+            <article
+              v-for="(item, idx) in roadmapSteps"
+              :key="item.step"
+              class="roadmap-card"
+              :class="idx % 2 === 0 ? 'step-high' : 'step-low'"
+            >
+              <div class="roadmap-card-top">
+                <span class="step-num">{{ item.step }}</span>
+                <div class="step-icon-box">
+                  <component :is="item.icon" :size="18" />
+                </div>
+              </div>
+              <h3 class="roadmap-card-title">{{ item.title }}</h3>
+              <p class="roadmap-card-desc">{{ item.desc }}</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+
+            <!-- БЛОК С ДЕКОРАТИВНЫМ ОБОДКОМ И 3 КАРТОЧКАМИ -->
       <section id="directions" class="framed-cards-section">
-        <!-- Верхняя шапка секции: заголовок слева, текст справа -->
         <div class="framed-header">
-          <h2 class="framed-title">Заголовок секции</h2>
+          <h2 class="framed-title">Что ждёт вас внутри</h2>
           <p class="framed-subtitle">
-            Здесь будет краткий вводный текст<br />
-            для этого блока в две строки
+            Инструменты для сохранения ресурса,<br />
+            которые откроются сразу после теста
           </p>
         </div>
 
-        <!-- Сетка из 3 прямоугольных карточек -->
         <div class="cards-three-grid">
           <article
             v-for="card in featureCards"
             :key="card.id"
             class="rect-card"
           >
-            <!-- Верх карточки: название + кнопка со стрелкой -->
             <div class="rect-card-top">
               <h3 class="rect-card-title">{{ card.title }}</h3>
               <button
                 type="button"
                 class="rect-card-btn"
                 aria-label="Подробнее"
-                @click="openInfoModal(card)"
+                @click="openCardModal(card)"
               >
                 ↗
               </button>
             </div>
 
-            <!-- Горизонтальная разделительная линия как на примере -->
             <hr class="rect-card-divider" />
 
-            <!-- Описание -->
-            <p class="rect-card-desc">
-              {{ card.description }}
-            </p>
+            <p class="rect-card-desc">{{ card.description }}</p>
 
-            <!-- Место для прямоугольной картинки снизу -->
             <div class="rect-card-image">
-              Место для картинки
+              Место для иллюстрации
             </div>
           </article>
         </div>
 
+        <div class="framed-dots" aria-hidden="true">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
       </section>
 
 
-<!-- 4. СЛАЙДЕР ЦИТАТ (СТРЕЛКИ СВЕРХУ СПРАВА + ПРЯМОУГОЛЬНИК С ЦИТАТОЙ) -->
+      <!-- 3. СЛАЙДЕР С ЦИТАТАМИ / ЖИВЫМИ СИТУАЦИЯМИ УЧИТЕЛЕЙ -->
       <section id="format" class="quotes-slider-section">
-        <!-- Стрелочки листания сверху справа -->
         <div class="quotes-controls">
-          <button
-            type="button"
-            class="quote-arrow-btn"
-            aria-label="Предыдущая цитата"
-            @click="prevQuote"
-          >
+          <button type="button" class="quote-arrow-btn" aria-label="Назад" @click="prevQuote">
             ←
           </button>
-          <button
-            type="button"
-            class="quote-arrow-btn"
-            aria-label="Следующая цитата"
-            @click="nextQuote"
-          >
+          <button type="button" class="quote-arrow-btn" aria-label="Вперёд" @click="nextQuote">
             →
           </button>
         </div>
 
-        <!-- Прямоугольник с цитатой по центру -->
         <div class="quote-box">
           <span class="quote-tag">{{ activeQuote.tag }}</span>
 
@@ -300,28 +335,42 @@ const handleMainAction = () => {
           </blockquote>
 
           <p class="quote-subtext">{{ activeQuote.subtext }}</p>
+
+          <!-- Повтор кнопки теста под цитатами -->
+          <div class="quote-cta-wrap">
+            <button type="button" class="secondary-test-btn" @click="isTestModalOpen = true">
+              Пройти тест за 2 минуты
+            </button>
+          </div>
         </div>
       </section>
     </main>
+
     <AppFooter />
 
-
-    <!-- Модальное окно (открывается при клике на квадраты или кнопки в карточках) -->
-    <SquareInfoModal
-      :is-open="isModalOpen"
-      :item="selectedItem"
-      @close="closeInfoModal"
+    <!-- Модальное окно Теста + Экран результата (пейволл) -->
+    <BurnoutTestModal
+      :is-open="isTestModalOpen"
+      @close="isTestModalOpen = false"
+      @open-register="openRegisterFromTest"
     />
 
+    <!-- Модальное окно Входа / Регистрации -->
     <AuthModal
-  :is-open="isAuthModalOpen"
-  @close="isAuthModalOpen = false"
-  @auth-success="handleAuthSuccess"
-/>
+      :is-open="isAuthModalOpen"
+      :initial-mode="authInitialMode"
+      @close="isAuthModalOpen = false"
+      @auth-success="handleAuthSuccess"
+    />
+
+        <SquareInfoModal
+      :is-open="isCardModalOpen"
+      :item="selectedCard"
+      @close="isCardModalOpen = false"
+    />
 
   </div>
 </template>
-
 <style scoped>
 .main-container {
   max-width: 1200px;
@@ -329,32 +378,31 @@ const handleMainAction = () => {
   padding: 24px;
 }
 
-/* --- 1. Первый экран (Hero) --- */
+/* --- 1. Главный экран --- */
 .hero-section {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 500px;
+  min-height: 490px;
   padding: 32px 40px;
-  margin-bottom: 32px;
-  border: 2px dashed #d1d5db;
-  border-radius: 24px;
-  background-color: #fafafa;
+  margin-bottom: 56px;
+  border: 2px solid #d1d5db;
+  border-radius: 32px;
+  background-color: #ffffff;
 }
 
 .hero-top-tags {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .tag-pill {
-  padding: 4px 14px;
+  padding: 5px 14px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: #374151;
-  background-color: #e5e7eb;
+  background-color: #f3f4f6;
   border-radius: 999px;
 }
 
@@ -363,41 +411,47 @@ const handleMainAction = () => {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 24px;
+  gap: 20px;
   margin: 24px 0;
 }
 
 .image-placeholder {
-  width: 180px;
-  height: 180px;
+  width: 160px;
+  height: 160px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #e5e7eb;
-  border: 2px solid #9ca3af;
-  border-radius: 16px;
-  color: #4b5563;
-  font-size: 14px;
+  padding: 12px;
+  background-color: #f3f4f6;
+  border: 2px dashed #9ca3af;
+  border-radius: 24px;
+  color: #6b7280;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .hero-title {
   margin: 0;
-  font-size: 44px;
-  line-height: 1.2;
-  font-weight: 700;
+  font-size: 40px;
+  line-height: 1.22;
+  font-weight: 800;
   color: #111827;
 }
 
 .inline-badge {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   padding: 2px 18px;
   background-color: #e5e7eb;
   border-radius: 999px;
-  font-size: 28px;
-  vertical-align: middle;
+}
+
+.hero-lead {
+  max-width: 620px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #4b5563;
 }
 
 .hero-bottom {
@@ -410,7 +464,7 @@ const handleMainAction = () => {
 
 .hero-stats p {
   margin: 2px 0;
-  font-size: 14px;
+  font-size: 13px;
   color: #374151;
 }
 
@@ -426,47 +480,221 @@ const handleMainAction = () => {
 .hero-cta-btn {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 10px 8px 22px;
+  gap: 14px;
+  padding: 10px 12px 10px 24px;
   font-size: 16px;
-  font-weight: 600;
-  color: #111827;
-  background-color: #ffffff;
-  border: 2px solid #111827;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #111827;
+  border: none;
   border-radius: 999px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
 .hero-cta-btn:hover {
-  background-color: #f3f4f6;
+  background-color: #374151;
+  transform: translateY(-2px);
 }
 
 .btn-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  background-color: #e5e7eb;
+  width: 34px;
+  height: 34px;
+  background-color: #ffffff;
+  color: #111827;
   border-radius: 50%;
-  font-size: 16px;
 }
 
-/* --- 2. Слайдер квадратов --- */
-.squares-slider-section {
+/* --- 2. Блок-схема пути учителя (шахматный порядок + SVG-кривая) --- */
+.roadmap-section {
+  margin-bottom: 64px;
+}
+
+.roadmap-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.section-title {
+  margin: 0 0 8px;
+  font-size: 30px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.section-subtitle {
+  margin: 0;
+  font-size: 15px;
+  color: #6b7280;
+}
+
+.roadmap-canvas {
+  position: relative;
+  padding: 16px 0 32px;
+}
+
+.roadmap-svg-line {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 100%;
+  height: 260px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.roadmap-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.roadmap-card {
+  padding: 24px 20px;
+  background-color: #ffffff;
+  border: 2px solid #111827;
+  border-radius: 24px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease;
+}
+
+.roadmap-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Шахматный сдвиг по вертикали */
+.roadmap-card.step-high {
+  margin-top: 0;
+}
+
+.roadmap-card.step-low {
+  margin-top: 88px;
+}
+
+.roadmap-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 56px;
-  padding: 16px 0;
+  margin-bottom: 16px;
 }
 
-.slider-arrow-btn {
+.step-num {
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #111827;
+  background-color: #f3f4f6;
+  border-radius: 999px;
+}
+
+.step-icon-box {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #111827;
+  color: #ffffff;
+}
+
+.roadmap-card-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.roadmap-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4b5563;
+}
+
+/* --- Блок с декоративным ободком и 3 карточками --- */
+.framed-cards-section {
+  padding: 44px 40px 32px;
+  margin-bottom: 56px;
+  border: 2px solid #d1d5db;
+  border-radius: 36px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+}
+
+.framed-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 36px;
+}
+
+.framed-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.framed-subtitle {
+  margin: 0;
+  max-width: 380px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #6b7280;
+  text-align: right;
+}
+
+.cards-three-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.rect-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 2px solid #111827;
+  border-radius: 28px;
+  background-color: #ffffff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rect-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
+}
+
+.rect-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rect-card-title {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #111827;
+}
+
+.rect-card-btn {
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   border-radius: 50%;
   background-color: #e5e7eb;
@@ -474,188 +702,62 @@ const handleMainAction = () => {
   font-size: 18px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s ease, opacity 0.2s ease;
 }
 
-.slider-arrow-btn:hover:not(:disabled) {
-  background-color: #d1d5db;
+.rect-card-btn:hover {
+  background-color: #111827;
+  color: #ffffff;
 }
 
-.slider-arrow-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+.rect-card-divider {
+  width: 100%;
+  border: none;
+  border-top: 1px solid #d1d5db;
+  margin: 16px 0;
 }
 
-.squares-grid {
-flex: 1;
-display: grid;
-grid-template-columns: repeat(4, 1fr);
-gap: 24px;
+.rect-card-desc {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #4b5563;
 }
-.square-card-btn {
-aspect-ratio: 1 / 1;
-display: flex;
-align-items: center;
-justify-content: center;
-padding: 20px;
-background-color: #f3f4f6;
-border: 2px solid #d1d5db;
-border-radius: 32px;
-cursor: pointer;
-transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-}
-.square-card-btn:hover {
-transform: translateY(-4px);
-border-color: #111827;
-background-color: #e5e7eb;
-}
-.transparent-photo-placeholder {
-width: 75%;
-height: 75%;
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-border: 2px dashed #9ca3af;
-border-radius: 16px;
-font-size: 15px;
-font-weight: 600;
-color: #374151;
-}
-.transparent-photo-placeholder span {
-  font-size: 12px;
-  font-weight: 400;
+
+.rect-card-image {
+  margin-top: auto;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f3f4f6;
+  border: 2px dashed #9ca3af;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
   color: #6b7280;
 }
 
-/* --- 3. Выделенная зона с декоративным ободком и 3 карточками --- */
-.framed-cards-section {
-  padding: 44px 40px 32px;
-  margin-bottom: 48px;
-  border: 2px solid #d1d5db; /* Декоративный ободок вокруг всей зоны */
-  border-radius: 36px;
-  background-color: #ffffff;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
-}
-
-.framed-header {
-display: flex;
-align-items: flex-start;
-justify-content: space-between;
-gap: 24px;
-margin-bottom: 36px;
-}
-.framed-title {
-margin: 0;
-font-size: 32px;
-font-weight: 700;
-color: #111827;
-}
-.framed-subtitle {
-margin: 0;
-max-width: 380px;
-font-size: 14px;
-line-height: 1.5;
-color: #6b7280;
-text-align: right;
-}
-.cards-three-grid {
-display: grid;
-grid-template-columns: repeat(3, 1fr);
-gap: 24px;
-}
-.rect-card {
-display: flex;
-flex-direction: column;
-padding: 24px;
-border: 2px solid #374151;
-border-radius: 28px;
-background-color: #ffffff;
-transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.rect-card:hover {
-transform: translateY(-4px);
-box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
-}
-.rect-card-top {
-display: flex;
-align-items: flex-start;
-justify-content: space-between;
-gap: 12px;
-}
-.rect-card-title {
-margin: 0;
-font-size: 20px;
-line-height: 1.25;
-font-weight: 600;
-color: #111827;
-}
-.rect-card-btn {
-flex-shrink: 0;
-width: 40px;
-height: 40px;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-border: none;
-border-radius: 50%;
-background-color: #e5e7eb;
-color: #111827;
-font-size: 18px;
-font-weight: 700;
-cursor: pointer;
-transition: background-color 0.2s ease, transform 0.15s ease;
-}
-.rect-card-btn:hover {
-background-color: #111827;
-color: #ffffff;
-transform: scale(1.06);
-}
-.rect-card-divider {
-width: 100%;
-border: none;
-border-top: 1px solid #d1d5db;
-margin: 18px 0;
-}
-.rect-card-desc {
-margin: 0 0 20px;
-font-size: 14px;
-line-height: 1.5;
-color: #4b5563;
-}
-.rect-card-image {
-margin-top: auto;
-height: 160px;
-display: flex;
-align-items: center;
-justify-content: center;
-background-color: #f3f4f6;
-border: 2px dashed #9ca3af;
-border-radius: 20px;
-font-size: 14px;
-font-weight: 600;
-color: #6b7280;
-}
-/* Точки индикатора снизу */
 .framed-dots {
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 8px;
-margin-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
 }
+
 .dot {
-width: 7px;
-height: 7px;
-border-radius: 50%;
-background-color: #d1d5db;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #d1d5db;
 }
+
 .dot.active {
-background-color: #111827;
+  background-color: #111827;
 }
 
 
-/* --- 4. Слайдер цитат --- */
+/* --- 3. Слайдер живых ситуаций --- */
 .quotes-slider-section {
   margin-bottom: 48px;
 }
@@ -673,40 +775,32 @@ background-color: #111827;
   border: none;
   padding: 4px 8px;
   font-size: 22px;
-  line-height: 1;
   color: #111827;
   cursor: pointer;
-  transition: opacity 0.2s ease, transform 0.15s ease;
-}
-
-.quote-arrow-btn:hover {
-  opacity: 0.6;
-  transform: scale(1.1);
 }
 
 .quote-box {
-  padding: 56px 40px;
+  padding: 48px 36px;
   border: 2px solid #d1d5db;
   border-radius: 36px;
   background-color: #ffffff;
   text-align: center;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
 }
 
 .quote-tag {
   display: block;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   color: #6b7280;
 }
 
 .quote-text {
   max-width: 780px;
-  margin: 0 auto 24px;
-  font-size: 32px;
+  margin: 0 auto 20px;
+  font-size: 30px;
   line-height: 1.35;
-  font-weight: 600;
+  font-weight: 700;
   color: #111827;
 }
 
@@ -718,39 +812,54 @@ background-color: #111827;
 }
 
 .quote-subtext {
-  max-width: 520px;
-  margin: 0 auto;
+  max-width: 540px;
+  margin: 0 auto 24px;
   font-size: 14px;
-  line-height: 1.5;
   color: #6b7280;
 }
 
-/* Адаптация под планшеты и телефоны */
+.secondary-test-btn {
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+  background-color: #ffffff;
+  border: 2px solid #111827;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.secondary-test-btn:hover {
+  background-color: #f3f4f6;
+}
+
 @media (max-width: 960px) {
-.cards-three-grid {
-grid-template-columns: 1fr;
+  .roadmap-svg-line {
+    display: none;
+  }
+
+  .roadmap-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .roadmap-card.step-low {
+    margin-top: 0;
+  }
 }
-.squares-grid {
-grid-template-columns: repeat(2, 1fr);
-}
-}
-@media (max-width: 768px) {
-.hero-section,
-.framed-cards-section {
-padding: 24px 20px;
-}
-.framed-header {
-flex-direction: column;
-}
-.framed-subtitle {
-text-align: left;
-}
-.hero-title {
-font-size: 28px;
-}
-.hero-bottom {
-flex-direction: column;
-align-items: flex-start;
-}
+
+@media (max-width: 640px) {
+  .roadmap-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-title {
+    font-size: 28px;
+  }
+
+  .hero-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 </style>

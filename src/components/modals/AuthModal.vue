@@ -1,22 +1,32 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { getAppData, updateAppData } from '@/data/storage'
 
-defineProps<{
+const props = defineProps<{
   isOpen: boolean
+  initialMode?: 'login' | 'register'
 }>()
 
 const emit = defineEmits<{
   (e: 'close'): void
-  (e: 'auth-success', userData: { name: string; email: string }): void
+  (e: 'auth-success'): void
 }>()
 
-// Переключатель режима: 'login' (Вход) или 'register' (Регистрация)
-const mode = ref<'login' | 'register'>('login')
-
+const mode = ref<'login' | 'register'>(props.initialMode || 'login')
 const name = ref('')
 const email = ref('')
 const password = ref('')
 const errorMessage = ref('')
+
+watch(
+  () => props.isOpen,
+  (opened) => {
+    if (opened && props.initialMode) {
+      mode.value = props.initialMode
+      errorMessage.value = ''
+    }
+  }
+)
 
 const switchMode = (newMode: 'login' | 'register') => {
   mode.value = newMode
@@ -36,15 +46,27 @@ const handleSubmit = () => {
     return
   }
 
-  // Имитация успешного входа для прототипа
-  const userName = name.value.trim() || email.value.split('@')[0] || 'Пользователь'
-  emit('auth-success', { name: userName, email: email.value.trim() })
+  const currentData = getAppData()
+  const finalName =
+    name.value.trim() ||
+    (currentData.userName !== 'Учитель' ? currentData.userName : email.value.split('@')[0] || 'Учитель')
 
-  // Очищаем поля и закрываем окно
+  // Переносим результат теста (tempStage) в основной профиль (burnoutStage), если тест был пройден
+  const assignedStage = currentData.tempStage ? currentData.tempStage : currentData.burnoutStage
+
+  updateAppData({
+    isRegistered: true,
+    userName: finalName,
+    userEmail: email.value.trim(),
+    burnoutStage: assignedStage,
+    tempStage: null
+  })
+
   name.value = ''
   email.value = ''
   password.value = ''
   emit('close')
+  emit('auth-success')
 }
 </script>
 
