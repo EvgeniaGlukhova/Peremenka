@@ -36,10 +36,12 @@ const scrollToSection = (id: string) => {
         </button>
       </nav>
 
-      <!-- Центральная часть: название сайта -->
+            <!-- Центральная часть: название сайта + колокольчик -->
       <a href="#" class="header-logo" @click.prevent="scrollToSection('top')">
-        Переменка
+        <span>переменка</span>
+        <img src="@/assets/images/bell.png" alt="" class="logo-bell" />
       </a>
+
 
       <!-- Правая часть: кнопка входа -->
       <div class="header-actions">
@@ -101,12 +103,22 @@ const scrollToSection = (id: string) => {
 
 .header-logo {
   justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 26px;
   font-weight: 900;
   color: #faf19e;
   text-decoration: none;
   letter-spacing: 0.02em;
 }
+
+.logo-bell {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
 
 .header-actions {
   justify-self: end;

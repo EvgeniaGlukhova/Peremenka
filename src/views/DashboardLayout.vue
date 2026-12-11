@@ -12,6 +12,12 @@ import {
 } from 'lucide-vue-next'
 
 const router = useRouter()
+import { getAppData } from '@/data/storage'
+
+const currentStage = ref(getAppData().burnoutStage)
+const imgStarSticker = new URL('../assets/images/gray star sticker.png', import.meta.url).href
+const imgCloudSticker = new URL('../assets/images/cloud sticker.png', import.meta.url).href
+
 
 // Состояние бокового меню (открыто / свёрнуто)
 const isSidebarCollapsed = ref(false)
@@ -49,6 +55,9 @@ const handleLogout = () => {
         <RouterLink to="/app/account" class="nav-item" title="Аккаунт">
           <User :size="18" />
           <span v-if="!isSidebarCollapsed">Аккаунт</span>
+          <span v-if="!isSidebarCollapsed && currentStage > 0" class="stage-pill">
+            Стадия {{ currentStage }}
+          </span>
         </RouterLink>
 
         <RouterLink to="/app/calendar" class="nav-item" title="Календарь">
@@ -66,6 +75,11 @@ const handleLogout = () => {
           <span v-if="!isSidebarCollapsed">Настройки</span>
         </RouterLink>
       </nav>
+
+            <div v-if="!isSidebarCollapsed" class="sidebar-stickers" aria-hidden="true">
+        <img :src="imgStarSticker" class="side-star" alt="" />
+        <img :src="imgCloudSticker" class="side-cloud" alt="" />
+      </div>
 
       <!-- Низ сайдбара: кнопка выхода -->
       <div class="sidebar-bottom">
@@ -214,4 +228,51 @@ const handleLogout = () => {
   flex: 1;
   padding: 32px 40px;
 }
+
+.nav-item.router-link-active {
+  background-color: #dce9fe;
+  color: #1a2b34;
+  font-weight: 700;
+  border-color: #b8d3fc;
+}
+
+.stage-pill {
+  margin-left: auto;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #1a2b34;
+  background-color: #faf19e;
+  border-radius: 999px;
+}
+
+.sidebar-stickers {
+  margin-top: auto;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  pointer-events: none;
+}
+
+.side-star {
+  width: 24px;
+  height: 24px;
+  align-self: flex-end;
+  object-fit: contain;
+}
+
+.side-cloud {
+  width: 64px;
+  height: 64px;
+  align-self: center;
+  object-fit: contain;
+}
+
+.sidebar-bottom {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color, #e2dfd7);
+}
+
 </style>
