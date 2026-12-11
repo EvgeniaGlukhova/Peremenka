@@ -347,19 +347,7 @@ const handleAuthSuccess = () => {
           </article>
         </div>
 
-        <!-- Нижняя панель блока: точки по центру + стрелки справа как на макете -->
-        <div class="framed-footer-nav">
-          <div class="nav-spacer"></div>
-          <div class="framed-dots" aria-hidden="true">
-            <span class="dot active"></span>
-            <span class="dot"></span>
-            <span class="dot"></span>
-          </div>
-          <div class="framed-arrows">
-            <button type="button" class="mini-round-arrow" aria-label="Назад">←</button>
-            <button type="button" class="mini-round-arrow" aria-label="Вперёд">→</button>
-          </div>
-        </div>
+        
       </section>
 
       <!-- 4. СИНИЙ БАННЕР ЦИТАТ СО ЗВЁЗДОЧКАМИ ПО УГЛАМ -->
@@ -975,58 +963,6 @@ const handleAuthSuccess = () => {
   right: 18px;
 }
 
-/* Нижняя навигация блока с точками по центру и стрелками справа */
-.framed-footer-nav {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  margin-top: 24px;
-}
-
-.framed-dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: #dce9fe;
-}
-
-.dot.active {
-  width: 24px;
-  border-radius: 999px;
-  background-color: #e6487d;
-}
-
-.framed-arrows {
-  justify-self: end;
-  display: flex;
-  gap: 8px;
-}
-
-.mini-round-arrow {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #ffffff;
-  border: 1.5px solid #2c7b96;
-  border-radius: 50%;
-  color: #2c7b96;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.mini-round-arrow:hover {
-  background-color: #2c7b96;
-  color: #ffffff;
-}
 
 /* --- 4. Синий баннер цитат со звёздочками по углам --- */
 .quotes-slider-section {

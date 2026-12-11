@@ -10,6 +10,7 @@ export interface ContentItem {
   duration: string
   summary: string
   fullText: string
+  image?: string
 }
 
 defineProps<{
@@ -35,17 +36,32 @@ const emit = defineEmits<{
           </button>
         </div>
 
-        <!-- Зона медиа: для видео показываем плеер-заглушку, для статей/упражнений — фото -->
-        <div class="media-box" :class="{ 'is-video': item.type === 'video' }">
-          <template v-if="item.type === 'video'">
+        <!-- Зона медиа: выводит фото карточки, а для видео добавляет кнопку Play -->
+        <div class="media-box" :class="{ 'is-video': item.type === 'video' && !item.image }">
+          <img
+            v-if="item.image"
+            :src="item.image"
+            :alt="item.title"
+            class="modal-preview-img"
+          />
+
+          <template v-else-if="item.type === 'video'">
             <div class="play-circle">
-              <Play :size="28" />
+              <Play :size="28" fill="currentColor" />
             </div>
-            <span>Место для видеоплеера ({{ item.duration }})</span>
+            <span>Видеоурок ({{ item.duration }})</span>
           </template>
+
           <template v-else>
-            <span>Место для фото / иллюстрации</span>
+            <span>Иллюстрация материала</span>
           </template>
+
+          <!-- Кнопка Play поверх картинки, если открыто видео -->
+          <div v-if="item.type === 'video' && item.image" class="video-overlay-play">
+            <div class="play-circle">
+              <Play :size="26" fill="currentColor" />
+            </div>
+          </div>
         </div>
 
         <h2 class="modal-title">{{ item.title }}</h2>
@@ -142,7 +158,8 @@ const emit = defineEmits<{
 }
 
 .media-box {
-  height: 200px;
+  position: relative;
+  height: 230px;
   margin-bottom: 20px;
   display: flex;
   flex-direction: column;
@@ -150,8 +167,8 @@ const emit = defineEmits<{
   justify-content: center;
   gap: 10px;
   background: linear-gradient(145deg, #fdf8d8 0%, #edf3fe 100%);
-  border: 2px dashed #2c7b96;
   border-radius: 22px;
+  overflow: hidden;
   font-size: 14px;
   font-weight: 700;
   color: #2c7b96;
@@ -159,8 +176,22 @@ const emit = defineEmits<{
 
 .media-box.is-video {
   background: linear-gradient(145deg, #2c7b96 0%, #1d576b 100%);
-  border: none;
   color: #ffffff;
+}
+
+.modal-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-overlay-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(26, 43, 52, 0.25);
 }
 
 .play-circle {

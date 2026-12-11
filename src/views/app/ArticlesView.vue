@@ -4,12 +4,29 @@ import { Search, ChevronLeft, ChevronRight, Play, Heart } from 'lucide-vue-next'
 import ContentPreviewModal, { type ContentItem } from '@/components/modals/ContentPreviewModal.vue'
 import { getAppData, updateAppData } from '@/data/storage'
 
+// Импорт ваших иллюстраций из src/assets/images/
+import exImg1 from '@/assets/images/exercise1.png'
+import exImg2 from '@/assets/images/exercise2.png'
+import exImg3 from '@/assets/images/exercise3.png'
+import exImg4 from '@/assets/images/exercise4.png'
 
-// Режим просмотра: 'all' (Все материалы) или 'favorites' (Избранное)
-const activeMode = ref<'all' | 'favorites'>('all')
+import artImg1 from '@/assets/images/article1.png'
+import artImg2 from '@/assets/images/article2.png'
+import artImg3 from '@/assets/images/article3.png'
+
+import vidImg1 from '@/assets/images/video1.png'
+import vidImg2 from '@/assets/images/video2.png'
+import vidImg3 from '@/assets/images/video3.png'
+import vidImg4 from '@/assets/images/video4.png'
+
+const appData = ref(getAppData())
+
+// Активная вкладка-фильтр как на макете
+type TabFilter = 'all' | 'favorites' | 'exercise' | 'article' | 'video'
+const activeMode = ref<TabFilter>('all')
 const searchQuery = ref('')
 
-// 1. Карточки упражнений
+// 1. Упражнения
 const exerciseCards: ContentItem[] = [
   {
     id: 101,
@@ -19,7 +36,8 @@ const exerciseCards: ContentItem[] = [
     author: 'Анна Смирнова',
     duration: '10 мин',
     summary: 'Базовый комплекс для мягкого старта.',
-    fullText: 'Подробный текст первого упражнения с фото и рекомендациями по выполнению.'
+    fullText: 'Сделайте глубокий вдох у открытого окна, потянитесь вверх и настройтесь на спокойный рабочий ритм без спешки.',
+    image: exImg1
   },
   {
     id: 102,
@@ -29,7 +47,8 @@ const exerciseCards: ContentItem[] = [
     author: 'Игорь Волков',
     duration: '12 мин',
     summary: 'Простые движения прямо за рабочим столом.',
-    fullText: 'Подробный текст второго упражнения для разминки плечевого пояса и спины.'
+    fullText: 'Мягкие круговые движения плечами и наклоны головы помогут снять усталость после нескольких уроков подряд.',
+    image: exImg2
   },
   {
     id: 103,
@@ -39,17 +58,19 @@ const exerciseCards: ContentItem[] = [
     author: 'Елена Ковалёва',
     duration: '15 мин',
     summary: 'Подготовка ко сну и спокойному вечеру.',
-    fullText: 'Подробный текст третьего упражнения для плавного завершения активного дня.'
+    fullText: 'Заварите тёплый травяной чай, отложите телефон и проведите 15 минут в тишине перед сном.',
+    image: exImg3
   },
   {
     id: 104,
     type: 'exercise',
     badge: 'Упражнение',
-    title: 'Энергия за 5 минут',
+    title: 'Дыхательный якорь на перемене',
     author: 'Анна Смирнова',
     duration: '5 мин',
-    summary: 'Быстрый способ взбодриться.',
-    fullText: 'Подробный текст четвёртого упражнения для восстановления тонуса.'
+    summary: 'Быстрое восстановление за 5 минут.',
+    fullText: 'Пять спокойных циклов дыхания для перезагрузки между уроками.',
+    image: exImg4
   }
 ]
 
@@ -63,7 +84,8 @@ const articleCards: ContentItem[] = [
     author: 'Редакция Переменки',
     duration: '6 мин чтения',
     summary: 'Разбираем научный подход к коротким паузам в течение дня.',
-    fullText: 'Полный текст большой статьи. Здесь будет основной материал, разделённый на абзацы, с полезными советами и примерами из практики.'
+    fullText: 'Даже 5 минут полной тишины без проверки тетрадей и чатов снижают уровень стресса и помогают сохранить теплоту в общении с учениками.',
+    image: artImg1
   },
   {
     id: 202,
@@ -73,7 +95,8 @@ const articleCards: ContentItem[] = [
     author: 'Мария Соколова',
     duration: '4 мин чтения',
     summary: 'Почему мозгу необходима тишина без уведомлений.',
-    fullText: 'Полный текст второй статьи о том, как информационный поток влияет на усталость и как легко устраивать мини-детокс.'
+    fullText: 'Уберите телефон в другую комнату хотя бы на полчаса после школы, чтобы нервная система успела восстановиться.',
+    image: artImg2
   },
   {
     id: 203,
@@ -83,11 +106,12 @@ const articleCards: ContentItem[] = [
     author: 'Дмитрий Орлов',
     duration: '8 мин чтения',
     summary: 'Простой способ распределить сложные и лёгкие задачи.',
-    fullText: 'Полный текст третьей статьи о биоритмах и планировании дня без перегрузок.'
+    fullText: 'Планируйте проверку тетрадей на часы высокой концентрации, а рутинные дела оставляйте на более спокойное время.',
+    image: artImg3
   }
 ]
 
-// 3. Видеоматериалы
+// 3. Видео
 const videoCards: ContentItem[] = [
   {
     id: 301,
@@ -97,7 +121,8 @@ const videoCards: ContentItem[] = [
     author: 'Игорь Волков',
     duration: '07:20',
     summary: 'Повторяйте движения за тренером.',
-    fullText: 'Описание видеоурока и таймкоды основных упражнений, которые показаны в ролике.'
+    fullText: 'Короткий видеокомплекс для разминки плечевого пояса и спины между сменами.',
+    image: vidImg1
   },
   {
     id: 302,
@@ -107,7 +132,8 @@ const videoCards: ContentItem[] = [
     author: 'Елена Ковалёва',
     duration: '05:45',
     summary: 'Аудио- и видеосопровождение.',
-    fullText: 'Описание видеопрактики дыхания с подсказками по ритму вдоха и выдоха.'
+    fullText: 'Спокойная видеопрактика дыхания с визуальным ритмом вдоха и выдоха.',
+    image: vidImg2
   },
   {
     id: 303,
@@ -117,7 +143,8 @@ const videoCards: ContentItem[] = [
     author: 'Редакция Переменки',
     duration: '09:10',
     summary: 'Короткий видеогид по эргономике.',
-    fullText: 'Описание видеогида по настройке высоты монитора, света и посадки.'
+    fullText: 'Советы по организации рабочего стола учителя для комфортной работы.',
+    image: vidImg3
   },
   {
     id: 304,
@@ -127,19 +154,17 @@ const videoCards: ContentItem[] = [
     author: 'Анна Смирнова',
     duration: '11:30',
     summary: 'Плавный комплекс на всё тело.',
-    fullText: 'Описание вечернего видеокомплекса для снятия мышечного напряжения.'
+    fullText: 'Мягкий вечерний видеоурок для снятия накопленного напряжения.',
+    image: vidImg4
   }
 ]
 
-// Избранные ID из localStorage
-const favoriteIds = ref<number[]>(getAppData().favoriteIds)
-
-// Общая фильтрация (вкладка «Избранное» + поиск)
-const filterItems = (list: ContentItem[]) => {
+// Фильтрация списка с учётом активной вкладки и поиска
+const filterList = (list: ContentItem[]) => {
   let result = list
 
   if (activeMode.value === 'favorites') {
-    result = result.filter((item) => favoriteIds.value.includes(item.id))
+    result = result.filter((item) => appData.value.favoriteIds.includes(item.id))
   }
 
   const q = searchQuery.value.trim().toLowerCase()
@@ -154,9 +179,13 @@ const filterItems = (list: ContentItem[]) => {
   return result
 }
 
-const filteredExercises = computed(() => filterItems(exerciseCards))
-const filteredArticles = computed(() => filterItems(articleCards))
-const filteredVideos = computed(() => filterItems(videoCards))
+const showExercises = computed(() => activeMode.value === 'all' || activeMode.value === 'favorites' || activeMode.value === 'exercise')
+const showArticles = computed(() => activeMode.value === 'all' || activeMode.value === 'favorites' || activeMode.value === 'article')
+const showVideos = computed(() => activeMode.value === 'all' || activeMode.value === 'favorites' || activeMode.value === 'video')
+
+const filteredExercises = computed(() => (showExercises.value ? filterList(exerciseCards) : []))
+const filteredArticles = computed(() => (showArticles.value ? filterList(articleCards) : []))
+const filteredVideos = computed(() => (showVideos.value ? filterList(videoCards) : []))
 
 const totalFoundCount = computed(
   () =>
@@ -165,7 +194,7 @@ const totalFoundCount = computed(
     filteredVideos.value.length
 )
 
-// Индексы слайдеров
+// Слайдеры
 const exerciseIndex = ref(0)
 const articleIndex = ref(0)
 const videoIndex = ref(0)
@@ -176,7 +205,7 @@ const resetSliders = () => {
   videoIndex.value = 0
 }
 
-const switchMode = (mode: 'all' | 'favorites') => {
+const switchMode = (mode: TabFilter) => {
   activeMode.value = mode
   resetSliders()
 }
@@ -206,7 +235,7 @@ const slideVideos = (dir: -1 | 1) => {
   if (next >= 0 && next + 3 <= filteredVideos.value.length) videoIndex.value = next
 }
 
-// Модальное окно
+// Модальное окно и Избранное
 const isModalOpen = ref(false)
 const activeItem = ref<ContentItem | null>(null)
 
@@ -216,19 +245,17 @@ const openPreview = (item: ContentItem) => {
 }
 
 const toggleFavorite = (item: ContentItem) => {
-  const index = favoriteIds.value.indexOf(item.id)
-  if (index === -1) {
-    favoriteIds.value.push(item.id)
-  } else {
-    favoriteIds.value.splice(index, 1)
-  }
-  updateAppData({ favoriteIds: favoriteIds.value })
+  const favs = [...appData.value.favoriteIds]
+  const index = favs.indexOf(item.id)
+  if (index === -1) favs.push(item.id)
+  else favs.splice(index, 1)
 
+  appData.value = updateAppData({ favoriteIds: favs })
 }
 </script>
 <template>
   <div class="articles-page">
-    <!-- ВЕРХНЯЯ ПАНЕЛЬ: ПОИСК И ВКЛАДКИ «ВСЕ» / «ИЗБРАННОЕ» -->
+    <!-- ПОИСК И РЯД ОВАЛЬНЫХ ВКЛАДОК КАК НА МАКЕТЕ -->
     <div class="top-controls">
       <div class="search-input-box">
         <input
@@ -252,22 +279,49 @@ const toggleFavorite = (item: ContentItem) => {
 
         <button
           type="button"
-          class="mode-pill"
+          class="mode-pill fav-pill"
           :class="{ active: activeMode === 'favorites' }"
           @click="switchMode('favorites')"
         >
-          <Heart :size="15" :fill="activeMode === 'favorites' ? 'currentColor' : 'none'" />
+          <Heart :size="14" class="fav-heart" :fill="activeMode === 'favorites' ? 'currentColor' : 'none'" />
           <span>Избранное</span>
-          <span class="fav-count">{{ favoriteIds.length }}</span>
+          <span class="fav-count">{{ appData.favoriteIds.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="mode-pill"
+          :class="{ active: activeMode === 'exercise' }"
+          @click="switchMode('exercise')"
+        >
+          Упражнения
+        </button>
+
+        <button
+          type="button"
+          class="mode-pill"
+          :class="{ active: activeMode === 'article' }"
+          @click="switchMode('article')"
+        >
+          Статьи
+        </button>
+
+        <button
+          type="button"
+          class="mode-pill"
+          :class="{ active: activeMode === 'video' }"
+          @click="switchMode('video')"
+        >
+          Видео
         </button>
       </div>
     </div>
 
-    <!-- ПУСТОЕ СОСТОЯНИЕ -->
+    <!-- Пустое состояние -->
     <div v-if="totalFoundCount === 0" class="empty-state-box">
       <template v-if="activeMode === 'favorites'">
         <h3>В избранном пока пусто</h3>
-        <p>Откройте любое упражнение, статью или видео и нажмите «В избранное», чтобы сохранить материал сюда.</p>
+        <p>Откройте любое упражнение, статью или видео и нажмите «В избранное», чтобы сохранить его сюда.</p>
         <button type="button" class="back-to-all-btn" @click="switchMode('all')">
           Перейти ко всем материалам
         </button>
@@ -278,7 +332,7 @@ const toggleFavorite = (item: ContentItem) => {
       </template>
     </div>
 
-    <!-- БЛОК 1: УПРАЖНЕНИЯ -->
+    <!-- БЛОК 1: УПРАЖНЕНИЯ (3 цветные пастельные карточки как на макете) -->
     <section v-if="filteredExercises.length > 0" class="catalog-section">
       <div class="section-top">
         <h2 class="section-heading">Упражнения</h2>
@@ -289,7 +343,7 @@ const toggleFavorite = (item: ContentItem) => {
             :disabled="exerciseIndex === 0"
             @click="slideExercises(-1)"
           >
-            <ChevronLeft :size="18" />
+            <ChevronLeft :size="17" />
           </button>
           <button
             type="button"
@@ -297,21 +351,22 @@ const toggleFavorite = (item: ContentItem) => {
             :disabled="exerciseIndex + 3 >= filteredExercises.length"
             @click="slideExercises(1)"
           >
-            <ChevronRight :size="18" />
+            <ChevronRight :size="17" />
           </button>
         </div>
       </div>
 
       <div class="three-cards-grid">
         <article
-          v-for="item in visibleExercises"
+          v-for="(item, idx) in visibleExercises"
           :key="item.id"
-          class="media-card"
+          class="media-card exercise-card"
+          :class="`ex-tone-${idx % 3}`"
           @click="openPreview(item)"
         >
           <div class="card-thumb">
-            <span class="card-badge">{{ item.badge }}</span>
-            <span class="thumb-placeholder">Фото упражнения</span>
+            <span class="card-badge pill-white">{{ item.badge }}</span>
+            <img :src="item.image" :alt="item.title" class="card-cover-img" />
           </div>
           <div class="card-info">
             <h3 class="card-title">{{ item.title }}</h3>
@@ -324,7 +379,7 @@ const toggleFavorite = (item: ContentItem) => {
       </div>
     </section>
 
-    <!-- БЛОК 2: СТАТЬИ -->
+    <!-- БЛОК 2: СТАТЬИ (Широкая белая + розовая карточка справа как на макете) -->
     <section v-if="filteredArticles.length > 0" class="catalog-section">
       <div class="section-top">
         <h2 class="section-heading">Статьи</h2>
@@ -335,7 +390,7 @@ const toggleFavorite = (item: ContentItem) => {
             :disabled="articleIndex === 0"
             @click="slideArticles(-1)"
           >
-            <ChevronLeft :size="18" />
+            <ChevronLeft :size="17" />
           </button>
           <button
             type="button"
@@ -343,21 +398,24 @@ const toggleFavorite = (item: ContentItem) => {
             :disabled="articleIndex + 2 >= filteredArticles.length"
             @click="slideArticles(1)"
           >
-            <ChevronRight :size="18" />
+            <ChevronRight :size="17" />
           </button>
         </div>
       </div>
 
       <div class="articles-two-grid">
         <article
-          v-for="item in visibleArticles"
+          v-for="(item, idx) in visibleArticles"
           :key="item.id"
-          class="media-card"
+          class="media-card article-card"
+          :class="idx === 0 ? 'art-main' : 'art-side'"
           @click="openPreview(item)"
         >
           <div class="card-thumb tall-thumb">
-            <span class="card-badge">{{ item.badge }}</span>
-            <span class="thumb-placeholder">Иллюстрация статьи</span>
+            <span class="card-badge" :class="idx === 0 ? 'pill-pink' : 'pill-teal'">
+              {{ item.badge }}
+            </span>
+            <img :src="item.image" :alt="item.title" class="card-cover-img" />
           </div>
           <div class="card-info">
             <h3 class="card-title">{{ item.title }}</h3>
@@ -370,7 +428,7 @@ const toggleFavorite = (item: ContentItem) => {
       </div>
     </section>
 
-    <!-- БЛОК 3: ВИДЕО -->
+    <!-- БЛОК 3: ВИДЕО (3 глубоких бирюзовых карточки как внизу на макете) -->
     <section v-if="filteredVideos.length > 0" class="catalog-section">
       <div class="section-top">
         <h2 class="section-heading">Видео</h2>
@@ -381,7 +439,7 @@ const toggleFavorite = (item: ContentItem) => {
             :disabled="videoIndex === 0"
             @click="slideVideos(-1)"
           >
-            <ChevronLeft :size="18" />
+            <ChevronLeft :size="17" />
           </button>
           <button
             type="button"
@@ -389,22 +447,24 @@ const toggleFavorite = (item: ContentItem) => {
             :disabled="videoIndex + 3 >= filteredVideos.length"
             @click="slideVideos(1)"
           >
-            <ChevronRight :size="18" />
+            <ChevronRight :size="17" />
           </button>
         </div>
       </div>
 
       <div class="three-cards-grid">
         <article
-          v-for="item in visibleVideos"
+          v-for="(item, idx) in visibleVideos"
           :key="item.id"
-          class="media-card"
+          class="media-card video-card"
+          :class="`vid-tone-${idx % 3}`"
           @click="openPreview(item)"
         >
-          <div class="card-thumb video-thumb">
-            <span class="card-badge">{{ item.badge }}</span>
+          <div class="card-thumb">
+            <span class="card-badge pill-white">{{ item.badge }}</span>
+            <img :src="item.image" :alt="item.title" class="card-cover-img" />
             <div class="mini-play-icon">
-              <Play :size="20" />
+              <Play :size="18" fill="currentColor" />
             </div>
           </div>
           <div class="card-info">
@@ -418,11 +478,10 @@ const toggleFavorite = (item: ContentItem) => {
       </div>
     </section>
 
-    <!-- МОДАЛЬНОЕ ОКНО -->
     <ContentPreviewModal
       :is-open="isModalOpen"
       :item="activeItem"
-      :is-favorite="activeItem ? favoriteIds.includes(activeItem.id) : false"
+      :is-favorite="activeItem ? appData.favoriteIds.includes(activeItem.id) : false"
       @close="isModalOpen = false"
       @toggle-favorite="toggleFavorite"
     />
@@ -433,6 +492,7 @@ const toggleFavorite = (item: ContentItem) => {
   width: 100%;
 }
 
+/* --- Верхний поиск и 5 овальных вкладок --- */
 .top-controls {
   display: flex;
   flex-direction: column;
@@ -449,23 +509,31 @@ const toggleFavorite = (item: ContentItem) => {
 .search-input-box input {
   width: 100%;
   padding: 13px 44px 13px 20px;
-  font-size: 15px;
-  color: var(--text-primary, #111827);
-  background-color: var(--bg-card, #ffffff);
-  border: 2px solid var(--text-primary, #111827);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a2b34;
+  background-color: #ffffff;
+  border: 1.5px solid #e2dfd7;
   border-radius: 999px;
   outline: none;
+  box-shadow: 0 4px 12px rgba(26, 43, 52, 0.03);
+}
+
+.search-input-box input:focus {
+  border-color: #2c7b96;
 }
 
 .search-icon {
   position: absolute;
   right: 18px;
-  color: var(--text-primary, #111827);
+  color: #4e616b;
   pointer-events: none;
 }
 
 .mode-tabs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -473,84 +541,92 @@ const toggleFavorite = (item: ContentItem) => {
 .mode-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 18px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-secondary, #4b5563);
-  background-color: var(--bg-card, #ffffff);
-  border: 1px solid var(--border-color, #e5e7eb);
+  gap: 7px;
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a2b34;
+  background-color: #ffffff;
+  border: 1px solid #e2dfd7;
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .mode-pill:hover {
-  border-color: var(--text-primary, #111827);
-  color: var(--text-primary, #111827);
+  border-color: #e6487d;
 }
 
+.mode-pill.fav-pill {
+  background-color: #fce8ea;
+  border-color: #f4b8bd;
+}
+
+.fav-heart {
+  color: #e6487d;
+}
+
+/* Активная кнопка — яркий малиново-розовый как «Все материалы» на макете */
 .mode-pill.active {
-  color: var(--text-primary, #111827);
-  background-color: var(--bg-subtle, #f3f4f6);
-  border: 2px solid var(--text-primary, #111827);
+  color: #ffffff;
+  background-color: #e6487d;
+  border-color: #e6487d;
+  box-shadow: 0 4px 12px rgba(230, 72, 125, 0.28);
+}
+
+.mode-pill.active .fav-heart {
+  color: #ffffff;
 }
 
 .fav-count {
   padding: 1px 7px;
-  font-size: 12px;
-  background-color: var(--bg-card, #ffffff);
-  border: 1px solid var(--border-color, #d1d5db);
+  font-size: 11px;
+  font-weight: 800;
+  background-color: rgba(255, 255, 255, 0.85);
+  color: #1a2b34;
   border-radius: 999px;
 }
 
+/* --- Пустое состояние --- */
 .empty-state-box {
   padding: 48px 24px;
   text-align: center;
-  background-color: var(--bg-card, #ffffff);
-  border: 1px dashed var(--border-color, #d1d5db);
-  border-radius: 24px;
-}
-
-.empty-state-box h3 {
-  margin: 0 0 8px;
-  font-size: 20px;
-  color: var(--text-primary, #111827);
-}
-
-.empty-state-box p {
-  margin: 0 0 20px;
-  font-size: 14px;
-  color: var(--text-secondary, #6b7280);
+  background-color: #ffffff;
+  border: 1.5px dashed #dce9fe;
+  border-radius: 26px;
 }
 
 .back-to-all-btn {
-  padding: 10px 20px;
+  margin-top: 16px;
+  padding: 11px 22px;
+  font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--btn-text, #ffffff);
-  background-color: var(--btn-bg, #111827);
+  font-weight: 800;
+  color: #ffffff;
+  background-color: #e6487d;
   border: none;
   border-radius: 999px;
   cursor: pointer;
 }
 
+/* --- Секции слайдеров --- */
 .catalog-section {
-  margin-bottom: 36px;
+  margin-bottom: 34px;
 }
 
 .section-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .section-heading {
   margin: 0;
   font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary, #111827);
+  font-weight: 900;
+  color: #1a2b34;
 }
 
 .section-arrows {
@@ -559,20 +635,21 @@ const toggleFavorite = (item: ContentItem) => {
 }
 
 .text-arrow-btn {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--bg-card, #ffffff);
-  border: 1px solid var(--border-color, #d1d5db);
+  background-color: #ffffff;
+  border: 1px solid #e2dfd7;
   border-radius: 50%;
-  color: var(--text-primary, #111827);
+  color: #4e616b;
   cursor: pointer;
 }
 
 .text-arrow-btn:hover:not(:disabled) {
-  background-color: var(--bg-subtle, #f3f4f6);
+  border-color: #2c7b96;
+  color: #2c7b96;
 }
 
 .text-arrow-btn:disabled {
@@ -592,82 +669,113 @@ const toggleFavorite = (item: ContentItem) => {
   gap: 20px;
 }
 
+/* --- Общая карточка --- */
 .media-card {
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-card, #ffffff);
-  border: 2px solid var(--text-primary, #111827);
   border-radius: 22px;
   overflow: hidden;
   cursor: pointer;
+  box-shadow: 0 8px 20px rgba(26, 43, 52, 0.05);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .media-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.07);
+  box-shadow: 0 14px 28px rgba(26, 43, 52, 0.1);
 }
+
+/* Цвета 3 карточек Упражнений как на макете (жёлтый, голубой, сиреневый) */
+.exercise-card.ex-tone-0 { background-color: #fdf8d8; border: 1.5px solid #f2e59b; }
+.exercise-card.ex-tone-1 { background-color: #dce9fe; border: 1.5px solid #c2d9fc; }
+.exercise-card.ex-tone-2 { background-color: #e6e0f8; border: 1.5px solid #d1c6f2; }
+
+/* Цвета карточек Статьи (широкая белая + боковая розовая) */
+.article-card.art-main { background-color: #ffffff; border: 1.5px solid #e2dfd7; }
+.article-card.art-side { background-color: #fce8ea; border: 1.5px solid #f4b8bd; }
+
+/* Цвета карточек Видео (глубокий сине-бирюзовый с белым текстом как внизу макета) */
+.video-card.vid-tone-0 { background-color: #1b4958; color: #ffffff; }
+.video-card.vid-tone-1 { background-color: #2c7b96; color: #ffffff; }
+.video-card.vid-tone-2 { background-color: #235d70; color: #ffffff; }
 
 .card-thumb {
   position: relative;
-  height: 145px;
+  height: 155px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--bg-subtle, #f3f4f6);
-  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  overflow: hidden;
 }
 
 .tall-thumb {
   height: 220px;
 }
 
-.video-thumb {
-  background-color: #1f2937;
+.card-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
 }
 
+.media-card:hover .card-cover-img {
+  transform: scale(1.04);
+}
+
+/* Бейджи в левом верхнем углу */
 .card-badge {
   position: absolute;
   top: 12px;
   left: 12px;
+  z-index: 2;
   padding: 4px 12px;
   font-size: 11px;
-  font-weight: 700;
-  color: #111827;
-  background-color: #ffffff;
-  border: 1px solid #111827;
+  font-weight: 800;
   border-radius: 999px;
 }
 
-.thumb-placeholder {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary, #6b7280);
+.pill-white {
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #1a2b34;
+}
+
+.pill-pink {
+  background-color: #e6487d;
+  color: #ffffff;
+}
+
+.pill-teal {
+  background-color: #2c7b96;
+  color: #ffffff;
 }
 
 .mini-play-icon {
-  width: 46px;
-  height: 46px;
+  position: absolute;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background-color: #ffffff;
-  color: #111827;
+  background-color: rgba(26, 43, 52, 0.72);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.85);
 }
 
 .card-info {
   padding: 14px 18px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .card-title {
   margin: 0;
   font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary, #111827);
+  font-weight: 800;
+  color: inherit;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -678,12 +786,12 @@ const toggleFavorite = (item: ContentItem) => {
   align-items: center;
   justify-content: space-between;
   font-size: 12px;
-  color: var(--text-secondary, #6b7280);
+  font-weight: 600;
+  opacity: 0.8;
 }
 
 .card-duration {
-  font-weight: 700;
-  color: var(--text-primary, #111827);
+  font-weight: 800;
 }
 
 @media (max-width: 960px) {
@@ -693,7 +801,7 @@ const toggleFavorite = (item: ContentItem) => {
   }
 
   .tall-thumb {
-    height: 160px;
+    height: 170px;
   }
 }
 </style>

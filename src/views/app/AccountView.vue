@@ -23,6 +23,7 @@ import {
 import BurnoutTestModal from '@/components/modals/BurnoutTestModal.vue'
 import ContentPreviewModal, { type ContentItem } from '@/components/modals/ContentPreviewModal.vue'
 
+
 const router = useRouter()
 const appData = ref(getAppData())
 
@@ -35,6 +36,8 @@ const imgYellowStar = new URL('../../assets/images/yellow star.png', import.meta
 const imgGrayStar = new URL('../../assets/images/gray star sticker.png', import.meta.url).href
 const imgSmallStar = new URL('../../assets/images/smail star sticker.png', import.meta.url).href
 const imgFlower = new URL('../../assets/images/flower sticker.png', import.meta.url).href
+import imgMascot from '@/assets/images/maskot.png'
+
 
 const refreshUserData = () => {
   const current = getAppData()
@@ -214,10 +217,12 @@ const openMaterialModal = (mat: CatalogMaterial) => {
     author: mat.author,
     duration: mat.duration,
     summary: '',
-    fullText: mat.fullText
+    fullText: mat.fullText,
+    image: mat.image
   }
   isPreviewOpen.value = true
 }
+
 
 const toggleFavoriteMaterial = (item: ContentItem) => {
   const favs = [...appData.value.favoriteIds]
@@ -424,12 +429,13 @@ const toggleFavoriteMaterial = (item: ContentItem) => {
 
           <!-- Заглушка под аватар или фото пользователя (без человечка) -->
           <div class="avatar-ring-wrap">
-            <img v-if="appData.avatarUrl" :src="appData.avatarUrl" alt="Фото профиля" class="profile-photo" />
-            <div v-else class="profile-placeholder">
-              <ImageIcon :size="26" />
-              <span>Фото / маскот</span>
-            </div>
+            <img
+              :src="appData.avatarUrl || imgMascot"
+              alt="Маскот Переменка"
+              class="profile-photo"
+            />
           </div>
+
 
           <strong class="profile-name">{{ appData.userName }}</strong>
           <span class="profile-stage-badge">
@@ -1049,8 +1055,10 @@ const toggleFavoriteMaterial = (item: ContentItem) => {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  object-fit: cover;
+  object-fit: contain;
+  background-color: #ffffff;
 }
+
 
 .profile-placeholder {
   width: 100%;
