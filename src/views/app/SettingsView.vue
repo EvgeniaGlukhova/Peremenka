@@ -391,7 +391,7 @@ const deleteAccount = () => {
 </template>
 <style scoped>
 .settings-wrapper {
-  width: 780px;
+  max-width: 820px;
 }
 
 .settings-header {
@@ -400,92 +400,100 @@ const deleteAccount = () => {
 
 .page-title {
   margin: 0 0 6px;
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--text-primary, #111827);
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--text-primary, #1a2b34);
 }
 
 .page-subtitle {
   margin: 0;
-  font-size: 15px;
-  color: var(--text-secondary, #6b7280);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary, #4e616b);
 }
 
-/* --- Верхние вкладки-овальчики --- */
+/* --- Верхние вкладки-овальчики (как на макете) --- */
 .pills-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  padding: 12px 16px;
   margin-bottom: 24px;
+  background-color: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #e2dfd7);
+  border-radius: 22px;
+  box-shadow: 0 6px 18px rgba(26, 43, 52, 0.03);
 }
 
 .pill-tab {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 18px;
+  padding: 9px 18px;
+  font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--text-secondary, #4b5563);
-  background-color: var(--bg-card, #ffffff);
-  border: 1px solid var(--border-color, #e5e7eb);
+  font-weight: 700;
+  color: var(--text-secondary, #4e616b);
+  background-color: var(--bg-subtle, #f6f3ec);
+  border: 1.5px solid transparent;
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .pill-tab:hover {
-  color: var(--text-primary, #111827);
-  border-color: var(--text-primary, #111827);
+  color: #2c7b96;
+  background-color: #edf3fe;
 }
 
+/* Активная вкладка: нежно-голубой фон + бирюзовая обводка */
 .pill-tab.active {
-  color: var(--text-primary, #111827);
-  background-color: var(--bg-subtle, #f3f4f6);
-  border: 2px solid var(--text-primary, #111827);
+  color: #2c7b96;
+  background-color: #dce9fe;
+  border-color: #2c7b96;
 }
 
 /* --- Основная карточка настроек --- */
 .settings-card {
-  padding: 32px;
+  padding: 32px 36px;
   background-color: var(--bg-card, #ffffff);
-  border: 1px solid var(--border-color, #e5e7eb);
+  border: 1px solid var(--border-color, #e2dfd7);
   border-radius: 28px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 10px 28px rgba(26, 43, 52, 0.04);
 }
 
 .section-title {
   margin: 0 0 24px;
   font-size: 22px;
-  font-weight: 700;
-  color: var(--text-primary, #111827);
+  font-weight: 900;
+  color: var(--text-primary, #1a2b34);
 }
 
 .section-desc {
   margin: -16px 0 20px;
   font-size: 14px;
-  color: var(--text-secondary, #6b7280);
+  color: var(--text-secondary, #4e616b);
 }
 
 /* --- Аватар --- */
 .avatar-section {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
   margin-bottom: 28px;
 }
 
 .avatar-circle {
-  width: 84px;
-  height: 84px;
+  width: 88px;
+  height: 88px;
   flex-shrink: 0;
   border-radius: 50%;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--bg-subtle, #f3f4f6);
-  border: 2px solid var(--border-color, #e5e7eb);
+  background-color: #fce8ea;
+  border: 3px solid #f4b8bd;
 }
 
 .avatar-img {
@@ -495,9 +503,9 @@ const deleteAccount = () => {
 }
 
 .avatar-placeholder {
-  font-size: 30px;
-  font-weight: 700;
-  color: var(--text-primary, #111827);
+  font-size: 32px;
+  font-weight: 900;
+  color: #e6487d;
 }
 
 .hidden-input {
@@ -514,7 +522,8 @@ const deleteAccount = () => {
 .avatar-hint {
   margin: 0;
   font-size: 12px;
-  color: var(--text-secondary, #6b7280);
+  font-weight: 600;
+  color: var(--text-secondary, #4e616b);
 }
 
 /* --- Поля ввода с иконками --- */
@@ -538,13 +547,14 @@ const deleteAccount = () => {
 
 .field-group label {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--text-primary, #374151);
+  font-weight: 800;
+  color: var(--text-primary, #1a2b34);
 }
 
 .char-counter {
   font-size: 12px;
-  color: var(--text-secondary, #9ca3af);
+  font-weight: 700;
+  color: var(--text-secondary, #4e616b);
 }
 
 .input-with-icon {
@@ -556,37 +566,40 @@ const deleteAccount = () => {
 .field-icon {
   position: absolute;
   left: 14px;
-  color: var(--text-secondary, #9ca3af);
+  color: #4e616b;
   pointer-events: none;
 }
 
 .input-with-icon input {
   width: 100%;
-  padding: 12px 14px 12px 40px;
+  padding: 13px 14px 13px 40px;
+  font-family: inherit;
   font-size: 14px;
-  color: var(--text-primary, #111827);
-  background-color: var(--bg-subtle, #f9fafb);
-  border: 1px solid var(--border-color, #e5e7eb);
+  font-weight: 600;
+  color: var(--text-primary, #1a2b34);
+  background-color: var(--bg-subtle, #f6f3ec);
+  border: 1.5px solid var(--border-color, #e2dfd7);
   border-radius: 14px;
   outline: none;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .input-with-icon input:focus,
 textarea:focus {
-  border-color: var(--text-primary, #111827);
+  border-color: #2c7b96;
   background-color: var(--bg-card, #ffffff);
 }
 
 textarea {
   width: 100%;
   box-sizing: border-box;
-  padding: 12px 14px;
+  padding: 13px 16px;
   font-size: 14px;
   font-family: inherit;
-  color: var(--text-primary, #111827);
-  background-color: var(--bg-subtle, #f9fafb);
-  border: 1px solid var(--border-color, #e5e7eb);
+  font-weight: 600;
+  color: var(--text-primary, #1a2b34);
+  background-color: var(--bg-subtle, #f6f3ec);
+  border: 1.5px solid var(--border-color, #e2dfd7);
   border-radius: 14px;
   resize: vertical;
   outline: none;
@@ -594,50 +607,56 @@ textarea {
 
 .field-hint {
   font-size: 12px;
-  color: var(--text-secondary, #9ca3af);
+  color: var(--text-secondary, #4e616b);
 }
 
 .error-msg {
   margin: 0;
   font-size: 13px;
-  color: #dc2626;
+  font-weight: 700;
+  color: #e6487d;
 }
 
-/* --- Кнопки --- */
+/* --- Кнопки в фирменных цветах --- */
 .primary-wide-btn {
   width: 100%;
-  margin-top: 6px;
-  padding: 13px 20px;
+  margin-top: 8px;
+  padding: 14px 20px;
+  font-family: inherit;
   font-size: 15px;
-  font-weight: 600;
-  color: var(--btn-text, #ffffff);
-  background-color: var(--btn-bg, #111827);
+  font-weight: 800;
+  color: #ffffff;
+  background-color: #e6487d;
   border: none;
-  border-radius: 14px;
+  border-radius: 999px;
   cursor: pointer;
-  transition: opacity 0.2s ease;
+  box-shadow: 0 8px 20px rgba(230, 72, 125, 0.28);
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .primary-wide-btn:hover {
-  opacity: 0.9;
+  background-color: #d6386d;
+  transform: translateY(-1px);
 }
 
 .outline-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary, #111827);
-  background-color: var(--bg-card, #ffffff);
-  border: 1px solid var(--border-color, #d1d5db);
-  border-radius: 12px;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: #e6487d;
+  background-color: #ffffff;
+  border: 1.5px solid #f4b8bd;
+  border-radius: 999px;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .outline-btn:hover {
-  background-color: var(--bg-subtle, #f3f4f6);
+  background-color: #fce8ea;
 }
 
 .text-danger-btn {
@@ -646,8 +665,8 @@ textarea {
   gap: 6px;
   padding: 9px 12px;
   font-size: 13px;
-  font-weight: 500;
-  color: #dc2626;
+  font-weight: 700;
+  color: #e6487d;
   background: none;
   border: none;
   cursor: pointer;
@@ -675,34 +694,35 @@ textarea {
 .notif-group-title {
   margin: 0 0 12px;
   font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary, #111827);
+  font-weight: 800;
+  color: #2c7b96;
 }
 
 .checkbox-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 0;
+  padding: 12px 0;
   font-size: 14px;
-  color: var(--text-secondary, #4b5563);
-  border-bottom: 1px solid var(--border-color, #f3f4f6);
+  font-weight: 600;
+  color: var(--text-primary, #1a2b34);
+  border-bottom: 1px solid #f1efe9;
   cursor: pointer;
 }
 
 .checkbox-row input[type='checkbox'] {
   width: 18px;
   height: 18px;
-  accent-color: #111827;
+  accent-color: #e6487d;
   cursor: pointer;
 }
 
-/* --- Тумблер (Switch) --- */
+/* Тумблер (Switch) */
 .switch {
   position: relative;
   display: inline-block;
-  width: 44px;
-  height: 24px;
+  width: 46px;
+  height: 26px;
 }
 
 .switch input {
@@ -714,7 +734,7 @@ textarea {
 .slider {
   position: absolute;
   inset: 0;
-  background-color: #d1d5db;
+  background-color: #cbd5e1;
   border-radius: 999px;
   cursor: pointer;
   transition: 0.2s;
@@ -723,8 +743,8 @@ textarea {
 .slider::before {
   content: '';
   position: absolute;
-  height: 18px;
-  width: 18px;
+  height: 20px;
+  width: 20px;
   left: 3px;
   bottom: 3px;
   background-color: #ffffff;
@@ -733,7 +753,7 @@ textarea {
 }
 
 .switch input:checked + .slider {
-  background-color: #111827;
+  background-color: #2c7b96;
 }
 
 .switch input:checked + .slider::before {
@@ -753,22 +773,23 @@ textarea {
   justify-content: center;
   gap: 10px;
   padding: 18px;
+  font-family: inherit;
   font-size: 15px;
-  font-weight: 600;
-  color: var(--text-secondary, #4b5563);
-  background-color: var(--bg-subtle, #f9fafb);
-  border: 2px solid var(--border-color, #e5e7eb);
-  border-radius: 16px;
+  font-weight: 800;
+  color: var(--text-secondary, #4e616b);
+  background-color: var(--bg-subtle, #f6f3ec);
+  border: 2px solid var(--border-color, #e2dfd7);
+  border-radius: 18px;
   cursor: pointer;
 }
 
 .theme-card-btn.active {
-  color: var(--text-primary, #111827);
-  background-color: var(--bg-card, #ffffff);
-  border-color: var(--text-primary, #111827);
+  color: #2c7b96;
+  background-color: #dce9fe;
+  border-color: #2c7b96;
 }
 
-/* --- Экспорт и удаление --- */
+/* --- Управление аккаунтом и сброс --- */
 .account-action-box {
   display: flex;
   align-items: center;
@@ -776,59 +797,61 @@ textarea {
   gap: 16px;
   padding: 18px 20px;
   margin-bottom: 16px;
-  border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 16px;
+  background-color: var(--bg-subtle, #f9f8f4);
+  border: 1px solid var(--border-color, #e2dfd7);
+  border-radius: 18px;
 }
 
 .account-action-box.danger {
-  border-color: #fecaca;
-  background-color: rgba(254, 226, 226, 0.25);
+  border-color: #f4b8bd;
+  background-color: #fce8ea;
 }
 
 .action-box-title {
   margin: 0 0 4px;
   font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary, #111827);
+  font-weight: 800;
+  color: var(--text-primary, #1a2b34);
 }
 
 .danger-text {
-  color: #dc2626;
+  color: #e6487d;
 }
 
 .action-box-desc {
   margin: 0;
   font-size: 13px;
-  color: var(--text-secondary, #6b7280);
+  color: var(--text-secondary, #4e616b);
 }
 
 .danger-btn {
-  padding: 9px 16px;
-  font-size: 14px;
-  font-weight: 600;
+  padding: 10px 18px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
   color: #ffffff;
-  background-color: #dc2626;
+  background-color: #e6487d;
   border: none;
-  border-radius: 12px;
+  border-radius: 999px;
   cursor: pointer;
 }
 
 .danger-btn:hover {
-  background-color: #b91c1c;
+  background-color: #d6386d;
 }
 
 /* --- Плашка успешного сохранения --- */
 .toast-banner {
   margin-top: 20px;
-  padding: 12px 16px;
+  padding: 12px 18px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  font-weight: 600;
-  color: #16a34a;
-  background-color: rgba(22, 163, 74, 0.1);
-  border-radius: 12px;
+  font-weight: 800;
+  color: #2c7b96;
+  background-color: #dce9fe;
+  border-radius: 999px;
 }
 
 @media (max-width: 640px) {

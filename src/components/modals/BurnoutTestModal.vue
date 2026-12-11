@@ -134,8 +134,8 @@ const handleUnlockClick = () => {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background-color: rgba(17, 24, 39, 0.6);
-  backdrop-filter: blur(3px);
+  background-color: rgba(26, 43, 52, 0.5);
+  backdrop-filter: blur(4px);
 }
 
 .modal-card {
@@ -144,9 +144,10 @@ const handleUnlockClick = () => {
   max-width: 560px;
   padding: 32px 28px;
   background-color: #ffffff;
-  color: #111827;
-  border-radius: 28px;
-  box-shadow: 0 24px 38px rgba(0, 0, 0, 0.2);
+  color: #1a2b34;
+  border: 2px solid #dce9fe;
+  border-radius: 32px;
+  box-shadow: 0 24px 40px rgba(44, 123, 150, 0.16);
 }
 
 .close-btn {
@@ -158,10 +159,16 @@ const handleUnlockClick = () => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: #f3f4f6;
-  border: none;
+  background-color: #f9f8f4;
+  border: 1px solid #e2dfd7;
   border-radius: 50%;
+  color: #4e616b;
   cursor: pointer;
+}
+
+.close-btn:hover {
+  background-color: #fce8ea;
+  color: #e6487d;
 }
 
 .progress-header {
@@ -170,31 +177,36 @@ const handleUnlockClick = () => {
 }
 
 .step-label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #6b7280;
+  display: inline-block;
+  padding: 3px 12px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #2c7b96;
+  background-color: #dce9fe;
+  border-radius: 999px;
 }
 
 .mini-progress-track {
-  height: 6px;
-  background-color: #e5e7eb;
+  height: 8px;
+  background-color: #f1efe9;
   border-radius: 999px;
   overflow: hidden;
 }
 
 .mini-progress-fill {
   height: 100%;
-  background-color: #111827;
+  background: linear-gradient(90deg, #2c7b96 0%, #e6487d 100%);
+  border-radius: 999px;
   transition: width 0.25s ease;
 }
 
 .question-title {
   margin: 0 0 20px;
   font-size: 22px;
-  line-height: 1.3;
-  font-weight: 700;
+  line-height: 1.32;
+  font-weight: 900;
+  color: #1a2b34;
 }
 
 .options-list {
@@ -210,51 +222,60 @@ const handleUnlockClick = () => {
   gap: 12px;
   padding: 15px 18px;
   text-align: left;
+  font-family: inherit;
   font-size: 15px;
-  font-weight: 500;
-  color: #111827;
-  background-color: #f9fafb;
-  border: 2px solid #e5e7eb;
-  border-radius: 16px;
+  font-weight: 700;
+  color: #1a2b34;
+  background-color: #f9f8f4;
+  border: 1.5px solid #e2dfd7;
+  border-radius: 18px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .option-btn:hover {
-  border-color: #111827;
-  background-color: #ffffff;
+  border-color: #2c7b96;
+  background-color: #edf3fe;
+  transform: translateX(3px);
+}
+
+.opt-arrow {
+  flex-shrink: 0;
+  color: #2c7b96;
 }
 
 /* Экран результата и пейволла */
 .result-badge {
   display: inline-block;
-  padding: 4px 12px;
+  padding: 4px 14px;
   margin-bottom: 12px;
   font-size: 12px;
-  font-weight: 700;
-  background-color: #f3f4f6;
+  font-weight: 800;
+  color: #1a2b34;
+  background-color: #faf19e;
   border-radius: 999px;
 }
 
 .result-title {
   margin: 0 0 10px;
-  font-size: 23px;
-  font-weight: 800;
+  font-size: 24px;
+  font-weight: 900;
+  color: #2c7b96;
 }
 
 .result-summary {
   margin: 0 0 20px;
   font-size: 15px;
   line-height: 1.5;
-  color: #4b5563;
+  color: #4e616b;
 }
 
 .paywall-box {
   position: relative;
   padding: 24px 20px;
-  border: 2px solid #111827;
-  border-radius: 22px;
-  background-color: #f9fafb;
+  border: 2px solid #dce9fe;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #fdf8d8 0%, #edf3fe 100%);
   overflow: hidden;
   margin-bottom: 16px;
 }
@@ -264,15 +285,15 @@ const handleUnlockClick = () => {
   flex-direction: column;
   gap: 10px;
   filter: blur(4px);
-  opacity: 0.45;
+  opacity: 0.55;
   user-select: none;
 }
 
 .blur-card {
   padding: 14px;
   background-color: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 12px;
+  border: 1px solid #e2dfd7;
+  border-radius: 14px;
   font-weight: 700;
 }
 
@@ -280,42 +301,48 @@ const handleUnlockClick = () => {
   position: relative;
   z-index: 2;
   margin-top: -110px;
-  padding: 18px;
-  background-color: rgba(255, 255, 255, 0.94);
-  border-radius: 18px;
+  padding: 20px;
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 24px rgba(44, 123, 150, 0.12);
 }
 
 .lock-circle {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   margin: 0 auto 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background-color: #111827;
-  color: #ffffff;
+  background-color: #fce8ea;
+  color: #e6487d;
 }
 
 .paywall-text {
   margin: 0 0 16px;
   font-size: 14px;
   line-height: 1.45;
-  color: #111827;
+  color: #1a2b34;
 }
 
 .register-cta-btn {
   width: 100%;
-  padding: 13px 20px;
+  padding: 14px 20px;
+  font-family: inherit;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 800;
   color: #ffffff;
-  background-color: #111827;
+  background-color: #e6487d;
   border: none;
   border-radius: 999px;
   cursor: pointer;
+  box-shadow: 0 8px 20px rgba(230, 72, 125, 0.28);
+}
+
+.register-cta-btn:hover {
+  background-color: #d6386d;
 }
 
 .restart-link {
@@ -324,9 +351,15 @@ const handleUnlockClick = () => {
   gap: 6px;
   background: none;
   border: none;
+  font-family: inherit;
   font-size: 13px;
-  font-weight: 600;
-  color: #6b7280;
+  font-weight: 700;
+  color: #4e616b;
   cursor: pointer;
 }
+
+.restart-link:hover {
+  color: #2c7b96;
+}
 </style>
+

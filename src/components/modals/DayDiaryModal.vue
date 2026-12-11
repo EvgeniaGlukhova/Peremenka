@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { X, Image as ImageIcon, Trash2 } from 'lucide-vue-next'
+import { X, Trash2 } from 'lucide-vue-next'
 
 export interface MoodOption {
-  id: string
+  id: 'great' | 'good' | 'normal' | 'tired' | 'critical'
   label: string
+  color: string
+  bgTint: string
+  icon: string
 }
 
 export interface DayEntry {
   dateKey: string
-  moodId: string
+  moodId: 'great' | 'good' | 'normal' | 'tired' | 'critical'
   note: string
 }
 
@@ -27,15 +30,14 @@ const emit = defineEmits<{
   (e: 'delete', dateKey: string): void
 }>()
 
-const selectedMood = ref('good')
+const selectedMood = ref<'great' | 'good' | 'normal' | 'tired' | 'critical'>('great')
 const noteText = ref('')
 
-// Подставляем сохранённые данные при открытии конкретного дня
 watch(
   () => props.isOpen,
   (opened) => {
     if (opened) {
-      selectedMood.value = props.existingEntry?.moodId || props.moods[0]?.id || 'good'
+      selectedMood.value = props.existingEntry?.moodId || 'great'
       noteText.value = props.existingEntry?.note || ''
     }
   }
@@ -70,9 +72,9 @@ const handleDelete = () => {
           </button>
         </div>
 
-        <!-- Выбор настроения (заглушки под будущие фото) -->
+        <!-- Выбор из 5 облачков настроения -->
         <div class="mood-section">
-          <label class="field-label">Как прошёл день? (выберите настроение)</label>
+          <label class="field-label">Как прошёл день?</label>
           <div class="mood-grid">
             <button
               v-for="mood in moods"
@@ -80,30 +82,30 @@ const handleDelete = () => {
               type="button"
               class="mood-card-btn"
               :class="{ active: selectedMood === mood.id }"
+              :style="
+                selectedMood === mood.id
+                  ? { backgroundColor: mood.bgTint, borderColor: mood.color }
+                  : {}
+              "
               @click="selectedMood = mood.id"
             >
-              <!-- Заглушка под будущее фото настроения -->
-              <div class="mood-photo-placeholder">
-                <ImageIcon :size="18" />
-                <span>Фото</span>
-              </div>
+              <img :src="mood.icon" :alt="mood.label" class="mood-cloud-img" />
               <span class="mood-label">{{ mood.label }}</span>
             </button>
           </div>
         </div>
 
-        <!-- Текстовое поле для мыслей -->
+        <!-- Поле для заметки -->
         <div class="note-section">
-          <label for="diary-note" class="field-label">Мои мысли и заметки</label>
+          <label for="diary-note" class="field-label">Заметка дня (необязательно)</label>
           <textarea
             id="diary-note"
             v-model="noteText"
-            rows="5"
-            placeholder="Напишите, что важного произошло сегодня, о чём думаете или за что благодарны..."
+            rows="4"
+            placeholder="Например: Было 6 уроков и педсовет, вечером сделал дыхательную паузу..."
           ></textarea>
         </div>
 
-        <!-- Нижние кнопки -->
         <div class="modal-footer">
           <button
             v-if="existingEntry"
@@ -112,7 +114,7 @@ const handleDelete = () => {
             @click="handleDelete"
           >
             <Trash2 :size="16" />
-            <span>Удалить запись</span>
+            <span>Очистить день</span>
           </button>
           <div v-else></div>
 
@@ -139,19 +141,19 @@ const handleDelete = () => {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background-color: rgba(17, 24, 39, 0.55);
-  backdrop-filter: blur(3px);
+  background-color: rgba(26, 43, 52, 0.5);
+  backdrop-filter: blur(4px);
 }
 
 .modal-card {
   width: 100%;
-  max-width: 540px;
+  max-width: 560px;
   padding: 28px;
-  background-color: var(--bg-card, #ffffff);
-  color: var(--text-primary, #111827);
-  border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 28px;
-  box-shadow: 0 24px 38px rgba(0, 0, 0, 0.18);
+  background-color: #ffffff;
+  color: #1a2b34;
+  border: 2px solid #dce9fe;
+  border-radius: 32px;
+  box-shadow: 0 24px 40px rgba(44, 123, 150, 0.16);
 }
 
 .modal-header {
@@ -162,17 +164,21 @@ const handleDelete = () => {
 }
 
 .modal-subtitle {
-  display: block;
+  display: inline-block;
+  padding: 3px 10px;
+  margin-bottom: 6px;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary, #6b7280);
-  margin-bottom: 4px;
+  font-weight: 800;
+  color: #2c7b96;
+  background-color: #dce9fe;
+  border-radius: 999px;
 }
 
 .modal-title {
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 900;
+  color: #1a2b34;
 }
 
 .close-btn {
@@ -181,10 +187,10 @@ const handleDelete = () => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--bg-subtle, #f3f4f6);
-  border: none;
+  background-color: #f9f8f4;
+  border: 1px solid #e2dfd7;
   border-radius: 50%;
-  color: var(--text-primary, #111827);
+  color: #4e616b;
   cursor: pointer;
 }
 
@@ -192,11 +198,10 @@ const handleDelete = () => {
   display: block;
   margin-bottom: 10px;
   font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary, #4b5563);
+  font-weight: 700;
+  color: #4e616b;
 }
 
-/* Выбор настроения */
 .mood-section {
   margin-bottom: 20px;
 }
@@ -213,45 +218,36 @@ const handleDelete = () => {
   align-items: center;
   gap: 6px;
   padding: 10px 6px;
-  background-color: var(--bg-subtle, #f9fafb);
-  border: 2px solid var(--border-color, #e5e7eb);
-  border-radius: 16px;
-  color: var(--text-secondary, #4b5563);
+  background-color: #f9f8f4;
+  border: 2px solid #e2dfd7;
+  border-radius: 18px;
+  color: #4e616b;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, border-color 0.15s ease;
 }
 
 .mood-card-btn:hover {
-  border-color: var(--text-primary, #111827);
-}
-
-.mood-card-btn.active {
-  background-color: var(--bg-card, #ffffff);
-  border-color: var(--text-primary, #111827);
-  color: var(--text-primary, #111827);
   transform: translateY(-2px);
 }
 
-.mood-photo-placeholder {
-  width: 44px;
-  height: 44px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 1px dashed #9ca3af;
-  border-radius: 12px;
-  font-size: 9px;
-  color: #6b7280;
+.mood-card-btn.active {
+  color: #1a2b34;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(26, 43, 52, 0.08);
+}
+
+.mood-cloud-img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
 }
 
 .mood-label {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 800;
   text-align: center;
 }
 
-/* Текстовое поле */
 .note-section {
   margin-bottom: 24px;
 }
@@ -263,20 +259,19 @@ textarea {
   font-size: 14px;
   font-family: inherit;
   line-height: 1.5;
-  color: var(--text-primary, #111827);
-  background-color: var(--bg-subtle, #f9fafb);
-  border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 16px;
+  color: #1a2b34;
+  background-color: #f9f8f4;
+  border: 1.5px solid #e2dfd7;
+  border-radius: 18px;
   resize: vertical;
   outline: none;
 }
 
 textarea:focus {
-  border-color: var(--text-primary, #111827);
-  background-color: var(--bg-card, #ffffff);
+  border-color: #2c7b96;
+  background-color: #ffffff;
 }
 
-/* Подвал модалки */
 .modal-footer {
   display: flex;
   align-items: center;
@@ -295,38 +290,36 @@ textarea:focus {
   gap: 6px;
   padding: 10px 14px;
   font-size: 13px;
-  font-weight: 600;
-  color: #dc2626;
+  font-weight: 700;
+  color: #e6487d;
   background: none;
   border: none;
   border-radius: 12px;
   cursor: pointer;
 }
 
-.delete-btn:hover {
-  background-color: rgba(220, 38, 38, 0.1);
-}
-
 .cancel-btn {
   padding: 10px 18px;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--text-secondary, #4b5563);
-  background-color: var(--bg-subtle, #f3f4f6);
+  font-weight: 700;
+  color: #4e616b;
+  background-color: #f1efe9;
   border: none;
   border-radius: 999px;
   cursor: pointer;
 }
 
 .save-btn {
-  padding: 10px 22px;
+  padding: 10px 24px;
+  font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--btn-text, #ffffff);
-  background-color: var(--btn-bg, #111827);
+  font-weight: 800;
+  color: #ffffff;
+  background-color: #e6487d;
   border: none;
   border-radius: 999px;
   cursor: pointer;
+  box-shadow: 0 6px 16px rgba(230, 72, 125, 0.25);
 }
 
 @media (max-width: 540px) {

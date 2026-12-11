@@ -90,8 +90,8 @@ const emit = defineEmits<{
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background-color: rgba(17, 24, 39, 0.6);
-  backdrop-filter: blur(3px);
+  background-color: rgba(26, 43, 52, 0.5);
+  backdrop-filter: blur(4px);
 }
 
 .modal-card {
@@ -100,11 +100,11 @@ const emit = defineEmits<{
   max-height: 90vh;
   overflow-y: auto;
   padding: 28px;
-  background-color: var(--bg-card, #ffffff);
-  color: var(--text-primary, #111827);
-  border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 28px;
-  box-shadow: 0 24px 38px rgba(0, 0, 0, 0.2);
+  background-color: #ffffff;
+  color: #1a2b34;
+  border: 2px solid #dce9fe;
+  border-radius: 32px;
+  box-shadow: 0 24px 40px rgba(44, 123, 150, 0.16);
 }
 
 .modal-top-bar {
@@ -117,9 +117,9 @@ const emit = defineEmits<{
 .modal-badge {
   padding: 5px 14px;
   font-size: 12px;
-  font-weight: 600;
-  background-color: var(--bg-subtle, #f3f4f6);
-  border: 1px solid var(--border-color, #d1d5db);
+  font-weight: 800;
+  color: #2c7b96;
+  background-color: #dce9fe;
   border-radius: 999px;
 }
 
@@ -129,51 +129,57 @@ const emit = defineEmits<{
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--bg-subtle, #f3f4f6);
-  border: none;
+  background-color: #f9f8f4;
+  border: 1px solid #e2dfd7;
   border-radius: 50%;
-  color: var(--text-primary, #111827);
+  color: #4e616b;
   cursor: pointer;
 }
 
+.close-btn:hover {
+  background-color: #fce8ea;
+  color: #e6487d;
+}
+
 .media-box {
-  height: 210px;
+  height: 200px;
   margin-bottom: 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background-color: var(--bg-subtle, #f3f4f6);
-  border: 2px dashed var(--border-color, #9ca3af);
-  border-radius: 20px;
+  background: linear-gradient(145deg, #fdf8d8 0%, #edf3fe 100%);
+  border: 2px dashed #2c7b96;
+  border-radius: 22px;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--text-secondary, #6b7280);
+  font-weight: 700;
+  color: #2c7b96;
 }
 
 .media-box.is-video {
-  background-color: #1f2937;
-  border-style: solid;
-  border-color: #374151;
-  color: #f9fafb;
+  background: linear-gradient(145deg, #2c7b96 0%, #1d576b 100%);
+  border: none;
+  color: #ffffff;
 }
 
 .play-circle {
-  width: 56px;
-  height: 56px;
+  width: 58px;
+  height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background-color: #ffffff;
-  color: #111827;
+  background-color: #faf19e;
+  color: #1a2b34;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
 
 .modal-title {
   margin: 0 0 10px;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 900;
+  color: #1a2b34;
 }
 
 .modal-meta {
@@ -182,20 +188,22 @@ const emit = defineEmits<{
   gap: 8px;
   margin-bottom: 18px;
   font-size: 13px;
-  color: var(--text-secondary, #6b7280);
+  font-weight: 600;
+  color: #4e616b;
 }
 
 .meta-time {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  color: #2c7b96;
 }
 
 .modal-body-text {
   margin: 0 0 24px;
   font-size: 15px;
   line-height: 1.65;
-  color: var(--text-primary, #374151);
+  color: #1a2b34;
 }
 
 .modal-footer {
@@ -204,7 +212,7 @@ const emit = defineEmits<{
   justify-content: space-between;
   gap: 12px;
   padding-top: 16px;
-  border-top: 1px solid var(--border-color, #e5e7eb);
+  border-top: 1px solid #f1efe9;
 }
 
 .fav-btn {
@@ -212,29 +220,35 @@ const emit = defineEmits<{
   align-items: center;
   gap: 8px;
   padding: 11px 18px;
+  font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary, #111827);
-  background-color: var(--bg-subtle, #f3f4f6);
-  border: 1px solid var(--border-color, #d1d5db);
+  font-weight: 700;
+  color: #1a2b34;
+  background-color: #f6f3ec;
+  border: 1.5px solid #e2dfd7;
   border-radius: 999px;
   cursor: pointer;
 }
 
 .fav-btn.active {
-  color: #dc2626;
-  border-color: #fecaca;
-  background-color: rgba(254, 226, 226, 0.35);
+  color: #e6487d;
+  border-color: #f4b8bd;
+  background-color: #fce8ea;
 }
 
 .done-btn {
   padding: 11px 24px;
+  font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--btn-text, #ffffff);
-  background-color: var(--btn-bg, #111827);
+  font-weight: 800;
+  color: #ffffff;
+  background-color: #e6487d;
   border: none;
   border-radius: 999px;
   cursor: pointer;
+}
+
+.done-btn:hover {
+  background-color: #d6386d;
 }
 </style>

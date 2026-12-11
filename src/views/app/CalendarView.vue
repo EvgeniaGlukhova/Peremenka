@@ -1,16 +1,55 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Plus } from 'lucide-vue-next'
 import DayDiaryModal, { type DayEntry, type MoodOption } from '@/components/modals/DayDiaryModal.vue'
 import { getAppData, updateAppData } from '@/data/storage'
 
+// Прямой импорт картинок (гарантированно работает в Vite)
+import imgYellowStar from '@/assets/images/yellow star.png'
+import imgSmallStar from '@/assets/images/smail star sticker.png'
+import iconGreat from '@/assets/images/con great.png'
+import iconGood from '@/assets/images/con good.png'
+import iconNormal from '@/assets/images/con normal.png'
+import iconTired from '@/assets/images/con tired.png'
+import iconVeryTired from '@/assets/images/con very tired.png'
 
-// Варианты настроения (позже сюда подставим пути к вашим фото)
+// 5 настроений с точными цветами и вашими облачками
 const moodOptions: MoodOption[] = [
-  { id: 'good', label: 'Отлично' },
-  { id: 'normal', label: 'Нормально' },
-  { id: 'tired', label: 'Устал' },
-  { id: 'critical', label: 'На грани' }
+  {
+    id: 'great',
+    label: 'Отлично',
+    color: '#2c7b96',
+    bgTint: '#dce9fe',
+    icon: iconGreat
+  },
+  {
+    id: 'good',
+    label: 'Хорошо',
+    color: '#7ea8e8',
+    bgTint: '#edf3fe',
+    icon: iconGood
+  },
+  {
+    id: 'normal',
+    label: 'Нормально',
+    color: '#d4b93b',
+    bgTint: '#fdf8d8',
+    icon: iconNormal
+  },
+  {
+    id: 'tired',
+    label: 'Устал',
+    color: '#9d7fe8',
+    bgTint: '#efeafa',
+    icon: iconTired
+  },
+  {
+    id: 'critical',
+    label: 'На грани',
+    color: '#e6487d',
+    bgTint: '#fce8ea',
+    icon: iconVeryTired
+  }
 ]
 
 
@@ -24,7 +63,6 @@ const monthGenitive = [
   'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
 ]
 
-// Текущая дата и выбранный для просмотра месяц
 const today = new Date()
 const currentYear = ref(today.getFullYear())
 const currentMonth = ref(today.getMonth())
@@ -55,51 +93,55 @@ const nextMonth = () => {
   }
 }
 
-// Записи дневника из памяти браузера (ключ: 'YYYY-MM-DD')
+// Записи из единого хранилища (для нового аккаунта — пустой объект)
 const entriesMap = ref(getAppData().calendarEntries)
 
-
-// Формируем ячейки сетки месяца (с пустыми отступами до 1-го числа, как на референсе)
 interface CalendarCell {
   dayNumber: number | null
   dateKey: string
   isToday: boolean
+  isWeekend: boolean
 }
 
 const calendarCells = computed<CalendarCell[]>(() => {
   const year = currentYear.value
   const month = currentMonth.value
 
-  const firstDayOfMonth = new Date(year, month, 1).getDay() // 0 (ВС) - 6 (СБ)
-  const startOffset = firstDayOfMonth === 0 ? 6 : firstDayOfMonth - 1 // Сдвиг под ПН=0
+  const firstDayOfMonth = new Date(year, month, 1).getDay()
+  const startOffset = firstDayOfMonth === 0 ? 6 : firstDayOfMonth - 1
   const daysInMonth = new Date(year, month + 1, 0).getDate()
 
   const cells: CalendarCell[] = []
 
-  // Пустые ячейки перед 1-м числом месяца
   for (let i = 0; i < startOffset; i++) {
-    cells.push({ dayNumber: null, dateKey: `empty-${i}`, isToday: false })
+    cells.push({
+      dayNumber: null,
+      dateKey: `empty-${i}`,
+      isToday: false,
+      isWeekend: i >= 5
+    })
   }
 
-  // Дни месяца
   for (let d = 1; d <= daysInMonth; d++) {
     const mm = String(month + 1).padStart(2, '0')
     const dd = String(d).padStart(2, '0')
     const dateKey = `${year}-${mm}-${dd}`
+    const dayOfWeek = new Date(year, month, d).getDay()
+    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6
 
     const isToday =
       d === today.getDate() &&
       month === today.getMonth() &&
       year === today.getFullYear()
 
-    cells.push({ dayNumber: d, dateKey, isToday })
+    cells.push({ dayNumber: d, dateKey, isToday, isWeekend })
   }
 
   return cells
 })
 
-const getMoodLabel = (moodId: string) => {
-  return moodOptions.find((m) => m.id === moodId)?.label || ''
+const getMoodMeta = (moodId: string) => {
+  return moodOptions.find((m) => m.id === moodId) || moodOptions[0]!
 }
 
 // Модальное окно дня
@@ -114,9 +156,18 @@ const openDayModal = (cell: CalendarCell) => {
   isModalOpen.value = true
 }
 
+// Открыть запись на сегодняшний день по кнопке «+ Добавить событие»
+const openTodayModal = () => {
+  const mm = String(today.getMonth() + 1).padStart(2, '0')
+  const dd = String(today.getDate()).padStart(2, '0')
+  activeDateKey.value = `${today.getFullYear()}-${mm}-${dd}`
+  activeFormattedDate.value = `${today.getDate()} ${monthGenitive[today.getMonth()]} ${today.getFullYear()}`
+  isModalOpen.value = true
+}
+
 const handleSaveEntry = (entry: DayEntry) => {
   entriesMap.value[entry.dateKey] = {
-    mood: entry.moodId as 'good' | 'normal' | 'tired' | 'critical',
+    mood: entry.moodId,
     note: entry.note
   }
   updateAppData({ calendarEntries: entriesMap.value })
@@ -130,61 +181,99 @@ const handleDeleteEntry = (dateKey: string) => {
 
 <template>
   <div class="calendar-page">
-    <!-- Белая канбан-доска календаря как на референсе -->
     <div class="calendar-board">
-      <!-- Шапка календаря: месяц со стрелками слева, сегодняшняя дата справа -->
-      <header class="board-header">
+      <!-- Верхняя строка: Месяц со стрелками + Легенда настроений + Кнопка добавления -->
+      <header class="board-top-bar">
         <div class="month-controls">
           <h1 class="month-title">{{ currentMonthTitle }}</h1>
           <div class="month-arrows">
             <button type="button" class="arrow-btn" aria-label="Предыдущий месяц" @click="prevMonth">
-              <ChevronLeft :size="18" />
+              <ChevronLeft :size="16" />
             </button>
             <button type="button" class="arrow-btn" aria-label="Следующий месяц" @click="nextMonth">
-              <ChevronRight :size="18" />
+              <ChevronRight :size="16" />
             </button>
           </div>
+          <img :src="imgYellowStar" class="header-star-decor" alt="" />
         </div>
 
-        <span class="today-badge">{{ todayLabel }}</span>
+        <div class="right-toolbar">
+          <!-- Мини-легенда 5 настроений как на референсе -->
+          <div class="mood-legend" aria-hidden="true">
+            <span v-for="m in moodOptions" :key="m.id" class="legend-item">
+              <span class="legend-dot" :style="{ backgroundColor: m.color }"></span>
+              <span>{{ m.label }}</span>
+            </span>
+          </div>
+
+          <button type="button" class="add-event-pill" @click="openTodayModal">
+            <Plus :size="16" />
+            <span>Добавить запись</span>
+          </button>
+        </div>
       </header>
 
-      <!-- Дни недели (ПН - ВС) -->
+      <!-- Плашка текущей даты -->
+      <div class="today-row">
+        <div class="today-pill">
+          <CalendarIcon :size="15" />
+          <span>{{ todayLabel }}</span>
+        </div>
+        <img :src="imgSmallStar" class="sub-star-decor" alt="" />
+      </div>
+
+      <!-- Заголовки дней недели (ПН-ПТ серые, СБ-ВС пудрово-розовые как на макете) -->
       <div class="weekdays-row">
-        <div v-for="day in weekDays" :key="day" class="weekday-cell">
+        <div
+          v-for="(day, idx) in weekDays"
+          :key="day"
+          class="weekday-pill"
+          :class="{ weekend: idx >= 5 }"
+        >
           {{ day }}
         </div>
       </div>
 
-      <!-- Сетка дней месяца -->
+      <!-- Сетка дней месяца (изначально пустая, заполняется по клику на день) -->
       <div class="days-grid">
         <template v-for="cell in calendarCells" :key="cell.dateKey">
-          <!-- Пустая ячейка в начале месяца -->
           <div v-if="!cell.dayNumber" class="empty-cell"></div>
 
-          <!-- Кликабельный квадратик дня -->
           <button
             v-else
             type="button"
             class="day-card"
             :class="{
-              'has-entry': Boolean(entriesMap[cell.dateKey]),
-              'is-today': cell.isToday
+              weekend: cell.isWeekend && !entriesMap[cell.dateKey],
+              'is-today': cell.isToday && !entriesMap[cell.dateKey],
+              'has-entry': Boolean(entriesMap[cell.dateKey])
             }"
+            :style="
+              entriesMap[cell.dateKey]
+                ? {
+                    backgroundColor: getMoodMeta(entriesMap[cell.dateKey]!.mood).bgTint,
+                    borderColor: getMoodMeta(entriesMap[cell.dateKey]!.mood).color
+                  }
+                : {}
+            "
             @click="openDayModal(cell)"
           >
             <div class="day-top">
               <span class="day-number">{{ cell.dayNumber }}</span>
-              <span v-if="cell.isToday" class="today-dot" title="Сегодня"></span>
+              <span v-if="cell.isToday" class="today-tag">Сегодня</span>
             </div>
 
-            <!-- Если в этот день сделана запись в дневнике — показываем настроение и метку -->
-            <div v-if="entriesMap[cell.dateKey]" class="entry-preview">
-              <div class="mini-mood-icon">
-                <ImageIcon :size="13" />
-                <span>{{ getMoodLabel(entriesMap[cell.dateKey]!.mood) }}</span>
-              </div>
-              <p v-if="entriesMap[cell.dateKey]!.note" class="entry-snippet">
+            <!-- Отображается только если пользователь сделал запись в этот день -->
+            <div v-if="entriesMap[cell.dateKey]" class="entry-visual">
+              <img
+                :src="getMoodMeta(entriesMap[cell.dateKey]!.mood).icon"
+                :alt="getMoodMeta(entriesMap[cell.dateKey]!.mood).label"
+                class="cell-cloud-img"
+              />
+              <span class="cell-mood-badge">
+                {{ getMoodMeta(entriesMap[cell.dateKey]!.mood).label }}
+              </span>
+              <p v-if="entriesMap[cell.dateKey]!.note" class="cell-note-preview">
                 {{ entriesMap[cell.dateKey]!.note }}
               </p>
             </div>
@@ -193,13 +282,20 @@ const handleDeleteEntry = (dateKey: string) => {
       </div>
     </div>
 
-    <!-- Модальное окно личного дневника -->
     <DayDiaryModal
       :is-open="isModalOpen"
       :date-key="activeDateKey"
       :formatted-date="activeFormattedDate"
       :moods="moodOptions"
-      :existing-entry="entriesMap[activeDateKey] ? { dateKey: activeDateKey, moodId: entriesMap[activeDateKey]!.mood, note: entriesMap[activeDateKey]!.note } : null"
+      :existing-entry="
+        entriesMap[activeDateKey]
+          ? {
+              dateKey: activeDateKey,
+              moodId: entriesMap[activeDateKey]!.mood,
+              note: entriesMap[activeDateKey]!.note
+            }
+          : null
+      "
       @close="isModalOpen = false"
       @save="handleSaveEntry"
       @delete="handleDeleteEntry"
@@ -212,34 +308,34 @@ const handleDeleteEntry = (dateKey: string) => {
   width: 100%;
 }
 
-/* Внешняя карточка-доска как на референсе */
 .calendar-board {
-  padding: 32px;
-  background-color: var(--bg-card, #ffffff);
-  border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 28px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+  padding: 28px 32px;
+  background-color: #ffffff;
+  border: 1px solid #e2dfd7;
+  border-radius: 32px;
+  box-shadow: 0 12px 32px rgba(26, 43, 52, 0.04);
 }
 
-.board-header {
+.board-top-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 16px;
 }
 
 .month-controls {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .month-title {
   margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--text-primary, #111827);
+  font-size: 26px;
+  font-weight: 900;
+  color: #1a2b34;
 }
 
 .month-arrows {
@@ -253,145 +349,236 @@ const handleDeleteEntry = (dateKey: string) => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--bg-subtle, #f3f4f6);
-  border: 1px solid var(--border-color, #e5e7eb);
+  background-color: #f9f8f4;
+  border: 1px solid #e2dfd7;
   border-radius: 50%;
-  color: var(--text-primary, #111827);
+  color: #1a2b34;
   cursor: pointer;
 }
 
 .arrow-btn:hover {
-  border-color: var(--text-primary, #111827);
+  border-color: #2c7b96;
 }
 
-.today-badge {
+.header-star-decor {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.right-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.mood-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4e616b;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.add-event-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  font-family: inherit;
   font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary, #6b7280);
+  font-weight: 800;
+  color: #ffffff;
+  background-color: #e6487d;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(230, 72, 125, 0.25);
 }
 
-/* Заголовки дней недели */
+.add-event-pill:hover {
+  background-color: #d6386d;
+}
+
+.today-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.today-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a2b34;
+  background-color: #f9f8f4;
+  border: 1px solid #e2dfd7;
+  border-radius: 12px;
+}
+
+.sub-star-decor {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
 .weekdays-row {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 14px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-.weekday-cell {
+.weekday-pill {
+  padding: 7px 10px;
+  text-align: center;
   font-size: 12px;
-  font-weight: 700;
-  color: var(--text-secondary, #9ca3af);
-  padding-left: 8px;
+  font-weight: 800;
+  color: #4e616b;
+  background-color: #f1efe9;
+  border-radius: 10px;
 }
 
-/* Сетка дней */
+.weekday-pill.weekend {
+  background-color: #fce8ea;
+  color: #e6487d;
+}
+
 .days-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
 .empty-cell {
   aspect-ratio: 1 / 1;
 }
 
-/* Квадратик дня (по умолчанию светло-серый, как на референсе) */
 .day-card {
   aspect-ratio: 1 / 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 12px;
+  padding: 10px 12px;
   text-align: left;
-  background-color: var(--bg-subtle, #f3f4f6);
-  border: 1px solid transparent;
+  background-color: #fcfbf9;
+  border: 1.5px solid #e6e2d8;
   border-radius: 18px;
-  color: var(--text-secondary, #6b7280);
+  color: #1a2b34;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .day-card:hover {
   transform: translateY(-2px);
-  border-color: var(--text-primary, #111827);
+  border-color: #2c7b96;
+  box-shadow: 0 8px 16px rgba(26, 43, 52, 0.06);
 }
 
-/* Выделенный день с записью (приподнятая белая карточка с тенью, как на референсе) */
-.day-card.has-entry {
-  background-color: var(--bg-card, #ffffff);
-  border-color: var(--border-color, #e5e7eb);
-  color: var(--text-primary, #111827);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+.day-card.weekend {
+  background-color: #fdf2f4;
+  border-color: #f6d5da;
 }
 
 .day-card.is-today {
-  border: 2px solid var(--text-primary, #111827);
+  background-color: #fdf8d8;
+  border: 2px solid #e8d468;
 }
 
 .day-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 6px;
   width: 100%;
 }
 
 .day-number {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 800;
 }
 
-.today-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--text-primary, #111827);
+.today-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: #2c7b96;
 }
 
-.entry-preview {
+.entry-visual {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 4px;
   width: 100%;
-  overflow: hidden;
+  margin: auto 0;
 }
 
-.mini-mood-icon {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.cell-cloud-img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.cell-mood-badge {
+  padding: 2px 10px;
   font-size: 11px;
-  font-weight: 600;
-  color: var(--text-primary, #111827);
+  font-weight: 800;
+  color: #1a2b34;
+  background-color: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
 }
 
-.entry-snippet {
+.cell-note-preview {
   margin: 0;
-  font-size: 11px;
-  color: var(--text-secondary, #6b7280);
+  max-width: 100%;
+  font-size: 10px;
+  color: #4e616b;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-@media (max-width: 900px) {
-  .calendar-board {
-    padding: 18px;
+@media (max-width: 960px) {
+  .mood-legend {
+    display: none;
   }
 
   .days-grid,
   .weekdays-row {
-    gap: 8px;
+    gap: 6px;
   }
 
   .day-card {
-    padding: 8px;
+    padding: 6px;
     border-radius: 12px;
   }
 
-  .entry-snippet {
+  .cell-cloud-img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .cell-mood-badge,
+  .cell-note-preview {
     display: none;
   }
 }
 </style>
-

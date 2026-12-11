@@ -121,39 +121,47 @@ const removeHabit = (habitId: number) => {
   appData.value = updateAppData({ habits: appData.value.habits.filter((h) => h.id !== habitId) })
 }
 
-// Настроения с вашими иконками con ...png
+
+// 5 настроений с точными цветами под ваши облачка
 const moodsList = [
   {
-    id: 'good' as const,
+    id: 'great' as const,
     label: 'Отлично',
-    color: '#e6487d',
+    color: '#2c7b96', // более тёмный голубой (бирюзовый)
     icon: new URL('../../assets/images/con great.png', import.meta.url).href
+  },
+  {
+    id: 'good' as const,
+    label: 'Хорошо',
+    color: '#7ea8e8', // небесно-голубой
+    icon: new URL('../../assets/images/con good.png', import.meta.url).href
   },
   {
     id: 'normal' as const,
     label: 'Нормально',
-    color: '#2c7b96',
+    color: '#f2d96b', // тёплый жёлтый
     icon: new URL('../../assets/images/con normal.png', import.meta.url).href
   },
   {
     id: 'tired' as const,
     label: 'Устал',
-    color: '#7ea8e8',
+    color: '#b4a7d6', // более сиреневый
     icon: new URL('../../assets/images/con tired.png', import.meta.url).href
   },
   {
     id: 'critical' as const,
     label: 'На грани',
-    color: '#f2d96b',
+    color: '#e6487d', // малиново-розовый
     icon: new URL('../../assets/images/con very tired.png', import.meta.url).href
   }
 ]
 
+
 const today = new Date()
 const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 
-const selectedMoodId = ref<'good' | 'normal' | 'tired' | 'critical'>(
-  appData.value.calendarEntries[todayKey]?.mood || 'good'
+const selectedMoodId = ref<'great' | 'good' | 'normal' | 'tired' | 'critical'>(
+  appData.value.calendarEntries[todayKey]?.mood || 'great'
 )
 const moodSavedToast = ref(false)
 
@@ -177,7 +185,7 @@ const donutChartStyle = computed(() => {
   const total = entries.length
   if (total === 0) {
     return {
-      background: 'conic-gradient(#e6487d 0% 28%, #7ea8e8 28% 55%, #f2d96b 55% 78%, #2c7b96 78% 100%)'
+      background: 'conic-gradient(#2c7b96 0% 20%, #7ea8e8 20% 40%, #f2d96b 40% 60%, #b4a7d6 60% 80%, #e6487d 80% 100%)'
     }
   }
   let currentDeg = 0
@@ -446,41 +454,45 @@ const toggleFavoriteMaterial = (item: ContentItem) => {
             </button>
           </div>
 
-          <div class="reflection-wheel-area">
-            <!-- 4 облачка по углам кольца как на макете -->
-            <img :src="imgCloudGood" class="wheel-corner-cloud tl" alt="" />
-            <img :src="imgCloudStress" class="wheel-corner-cloud tr" alt="" />
-            <img :src="imgCloudSticker" class="wheel-corner-cloud bl" alt="" />
-            <img :src="imgCloudBad" class="wheel-corner-cloud br" alt="" />
+          <div class="reflection-dial-area">
+            <!-- Пунктирная дуга позади 5 облачков -->
+            <div class="arc-dashed-line"></div>
 
-            <!-- Цветной бублик-кольцо с подписями секторов -->
-            <div class="outer-wheel-ring" :style="donutChartStyle">
-              <span class="sector-label top">ОТЛИЧНО</span>
-              <span class="sector-label right">УСТАЛ</span>
-              <span class="sector-label bottom">НА ГРАНИ</span>
-              <span class="sector-label left">НОРМАЛЬНО</span>
+            <!-- 5 кнопок-облачков по дуге сверху -->
+            <div class="arc-moods-row">
+              <button
+                v-for="(m, idx) in moodsList"
+                :key="m.id"
+                type="button"
+                class="arc-mood-btn"
+                :class="[`pos-${idx}`, { active: selectedMoodId === m.id }]"
+                :style="selectedMoodId === m.id ? { borderColor: m.color, backgroundColor: '#ffffff' } : {}"
+                :title="m.label"
+                @click="selectedMoodId = m.id"
+              >
+                <img :src="m.icon" :alt="m.label" class="arc-cloud-icon" />
+              </button>
+            </div>
 
-              <div class="inner-white-circle">
-                <img :src="imgFlower" class="mini-inner-decor" alt="" />
-                <span class="center-caption">Сегодня:</span>
-                <strong class="center-value">{{ activeMoodObj.label }}</strong>
+            <!-- Большое внешнее кольцо с указателем, подписями и бублик-диаграммой -->
+            <div class="outer-wheel" :style="{ borderColor: activeMoodObj.color }">
+              <span class="wheel-pointer" :style="{ backgroundColor: activeMoodObj.color }"></span>
+
+              <span class="wheel-label top">ОТЛИЧНО</span>
+              <span class="wheel-label right">УСТАЛ</span>
+              <span class="wheel-label bottom">НА ГРАНИ</span>
+              <span class="wheel-label left">НОРМАЛЬНО</span>
+
+              <!-- Внутренняя бублик-диаграмма статистики -->
+              <div class="inner-donut" :style="donutChartStyle">
+                <div class="inner-donut-center">
+                  <span class="center-caption">Сегодня</span>
+                  <strong class="center-value" :style="{ color: activeMoodObj.color }">
+                    {{ activeMoodObj.label }}
+                  </strong>
+                </div>
               </div>
             </div>
-          </div>
-
-                    <!-- Полоска выбора настроения с вашими 4 иконками con ...png -->
-          <div class="mood-icons-bar">
-            <button
-              v-for="m in moodsList"
-              :key="m.id"
-              type="button"
-              class="mood-face-btn"
-              :class="{ active: selectedMoodId === m.id }"
-              :title="m.label"
-              @click="selectedMoodId = m.id"
-            >
-              <img :src="m.icon" :alt="m.label" class="mood-face-img" />
-            </button>
           </div>
 
           <button type="button" class="save-mood-wide-btn" @click="saveTodayMood">
@@ -488,6 +500,7 @@ const toggleFavoriteMaterial = (item: ContentItem) => {
             <span>{{ moodSavedToast ? 'Сохранено в календарь' : 'Сохранить настроение' }}</span>
           </button>
         </section>
+
       </div>
     </div>
 
@@ -1070,153 +1083,214 @@ const toggleFavoriteMaterial = (item: ContentItem) => {
   background-color: #faf19e;
   border-radius: 999px;
 }
-/* 2. Рефлексия дня (Круг чувств + облачка + 4 иконки настроения) */
+/* --- Рефлексия дня (Дуга облачков + Кольцо в фирменном дизайне) --- */
 .reflection-top {
   display: flex;
-align-items: flex-start;
-justify-content: space-between;
-margin-bottom: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
 }
+
 .reflection-sub {
-margin: 4px 0 0;
-font-size: 13px;
-color: #4e616b;
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #4e616b;
 }
+
 .reflection-note-btn {
-width: 38px;
-height: 38px;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-border-radius: 50%;
-background-color: #f9f8f4;
-border: 1px solid #e2dfd7;
-color: #2c7b96;
-cursor: pointer;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #f9f8f4;
+  border: 1px solid #e2dfd7;
+  color: #2c7b96;
+  cursor: pointer;
 }
-.reflection-wheel-area {
-position: relative;
-display: flex;
-align-items: center;
-justify-content: center;
-padding: 16px 0 20px;
+
+.reflection-dial-area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 12px;
+  margin-bottom: 22px;
 }
-.wheel-corner-cloud {
-position: absolute;
-width: 48px;
-height: 48px;
-object-fit: contain;
-pointer-events: none;
+
+.arc-dashed-line {
+  position: absolute;
+  top: 28px;
+  width: 276px;
+  height: 138px;
+  border-top: 2px dashed #dce9fe;
+  border-radius: 150px 150px 0 0;
+  pointer-events: none;
 }
-.wheel-corner-cloud.tl { top: 10px; left: 10px; }
-.wheel-corner-cloud.tr { top: 10px; right: 10px; }
-.wheel-corner-cloud.bl { bottom: 14px; left: 10px; }
-.wheel-corner-cloud.br { bottom: 14px; right: 10px; }
-.outer-wheel-ring {
-position: relative;
-width: 196px;
-height: 196px;
-border-radius: 50%;
-display: flex;
-align-items: center;
-justify-content: center;
-box-shadow: 0 8px 20px rgba(26, 43, 52, 0.08);
+
+.arc-moods-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: -14px;
 }
-.sector-label {
-position: absolute;
-font-size: 9px;
-font-weight: 900;
-letter-spacing: 0.04em;
-color: #ffffff;
-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+
+.arc-mood-btn {
+  width: 50px;
+  height: 50px;
+  padding: 5px;
+  border-radius: 50%;
+  background-color: #f9f8f4;
+  border: 2.5px solid #e2dfd7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.sector-label.top { top: 10px; }
-.sector-label.bottom { bottom: 10px; color: #1a2b34; text-shadow: none; }
-.sector-label.left { left: 8px; writing-mode: vertical-rl; transform: rotate(180deg); }
-.sector-label.right { right: 8px; writing-mode: vertical-rl; }
-.inner-white-circle {
-position: relative;
-width: 118px;
-height: 118px;
-border-radius: 50%;
-background-color: #ffffff;
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-text-align: center;
-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+.arc-mood-btn.pos-0,
+.arc-mood-btn.pos-4 {
+  transform: translateY(34px);
 }
-.mini-inner-decor {
-width: 18px;
-height: 18px;
-margin-bottom: 2px;
-object-fit: contain;
+
+.arc-mood-btn.pos-1,
+.arc-mood-btn.pos-3 {
+  transform: translateY(10px);
 }
+
+.arc-mood-btn.pos-2 {
+  transform: translateY(0);
+}
+
+.arc-mood-btn.active {
+  box-shadow: 0 8px 16px rgba(26, 43, 52, 0.14);
+}
+
+.arc-mood-btn.pos-0.active,
+.arc-mood-btn.pos-4.active {
+  transform: translateY(34px) scale(1.14);
+}
+
+.arc-mood-btn.pos-1.active,
+.arc-mood-btn.pos-3.active {
+  transform: translateY(10px) scale(1.14);
+}
+
+.arc-mood-btn.pos-2.active {
+  transform: translateY(0) scale(1.14);
+}
+
+.arc-cloud-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Большое внешнее кольцо в фирменных цветах */
+.outer-wheel {
+  position: relative;
+  width: 232px;
+  height: 232px;
+  margin-top: 18px;
+  border-radius: 50%;
+  border: 3.5px solid #e6487d;
+  background: radial-gradient(circle, #ffffff 0%, #f9f8f4 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(44, 123, 150, 0.08);
+  transition: border-color 0.25s ease;
+}
+
+.wheel-pointer {
+  position: absolute;
+  top: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  transform: rotate(45deg);
+  transition: background-color 0.25s ease;
+}
+
+.wheel-label {
+  position: absolute;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #4e616b;
+}
+
+.wheel-label.top { top: 14px; }
+.wheel-label.bottom { bottom: 14px; }
+.wheel-label.left { left: 10px; }
+.wheel-label.right { right: 12px; }
+
+.inner-donut {
+  width: 114px;
+  height: 114px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s ease;
+}
+
+.inner-donut-center {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
 .center-caption {
-font-size: 11px;
-color: #4e616b;
+  font-size: 10px;
+  font-weight: 600;
+  color: #4e616b;
 }
+
 .center-value {
-font-size: 15px;
-font-weight: 900;
-color: #1a2b34;
+  font-size: 13px;
+  font-weight: 900;
 }
-/* Полоска с 4 иконками настроений */
-.mood-icons-bar {
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 10px;
-padding: 8px 14px;
-margin-bottom: 16px;
-background-color: #f9f8f4;
-border: 1px solid #e2dfd7;
-border-radius: 16px;
-}
-.mood-face-btn {
-width: 40px;
-height: 40px;
-padding: 4px;
-border-radius: 12px;
-border: 2px solid transparent;
-background-color: transparent;
-cursor: pointer;
-transition: transform 0.15s ease, border-color 0.15s ease;
-}
-.mood-face-btn:hover {
-transform: scale(1.1);
-}
-.mood-face-btn.active {
-background-color: #ffffff;
-border-color: #e6487d;
-box-shadow: 0 4px 10px rgba(230, 72, 125, 0.2);
-}
-.mood-face-img {
-width: 100%;
-height: 100%;
-object-fit: contain;
-}
+
 .save-mood-wide-btn {
-width: 100%;
-padding: 13px 18px;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-gap: 8px;
-font-family: inherit;
-font-size: 14px;
-font-weight: 800;
-color: #ffffff;
-background-color: #e6487d;
-border: none;
-border-radius: 999px;
-cursor: pointer;
-box-shadow: 0 6px 16px rgba(230, 72, 125, 0.28);
+  width: 100%;
+  padding: 13px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+  background-color: #e6487d;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(230, 72, 125, 0.28);
 }
+
 .save-mood-wide-btn:hover {
-background-color: #d6386d;
+  background-color: #d6386d;
 }
+
+
+
+
 @media (max-width: 1024px) {
 .dashboard-grid {
 grid-template-columns: 1fr;

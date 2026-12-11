@@ -8,9 +8,10 @@ export interface HabitItem {
 
 
 export interface CalendarDayData {
-  mood: 'good' | 'normal' | 'tired' | 'critical'
+  mood: 'great' | 'good' | 'normal' | 'tired' | 'critical'
   note: string
 }
+
 
 export interface TeacherAppData {
   isRegistered: boolean

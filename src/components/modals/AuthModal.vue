@@ -156,36 +156,40 @@ const handleSubmit = () => {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background-color: rgba(17, 24, 39, 0.55);
-  backdrop-filter: blur(3px);
+  background-color: rgba(26, 43, 52, 0.5);
+  backdrop-filter: blur(4px);
 }
 
 .modal-window {
   position: relative;
   width: 100%;
   max-width: 420px;
-  padding: 32px 28px;
+  padding: 36px 28px 32px;
   background-color: #ffffff;
-  border-radius: 24px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+  border: 2px solid #dce9fe;
+  border-radius: 32px;
+  box-shadow: 0 24px 40px rgba(44, 123, 150, 0.16);
 }
 
 .close-btn {
   position: absolute;
   top: 16px;
   right: 16px;
-  width: 32px;
-  height: 32px;
-  border: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e2dfd7;
   border-radius: 50%;
-  background-color: #f3f4f6;
-  color: #374151;
-  font-size: 16px;
+  background-color: #f9f8f4;
+  color: #4e616b;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .close-btn:hover {
-  background-color: #e5e7eb;
+  background-color: #fce8ea;
+  color: #e6487d;
 }
 
 /* Вкладки Вход / Регистрация */
@@ -193,35 +197,37 @@ const handleSubmit = () => {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
-  padding: 4px;
-  margin-bottom: 20px;
-  background-color: #f3f4f6;
+  padding: 5px;
+  margin-top: 8px;
+  margin-bottom: 22px;
+  background-color: #f6f3ec;
   border-radius: 999px;
 }
 
 .tab-btn {
-  padding: 8px 12px;
+  padding: 9px 12px;
+  font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
-  color: #6b7280;
+  font-weight: 700;
+  color: #4e616b;
   background: none;
-  border: none;
+  border: 1.5px solid transparent;
   border-radius: 999px;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .tab-btn.active {
-  background-color: #ffffff;
-  color: #111827;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background-color: #dce9fe;
+  border-color: #2c7b96;
+  color: #2c7b96;
 }
 
 .modal-title {
   margin: 0 0 20px;
-  font-size: 22px;
-  font-weight: 700;
-  color: #111827;
+  font-size: 24px;
+  font-weight: 900;
+  color: #1a2b34;
   text-align: center;
 }
 
@@ -239,45 +245,54 @@ const handleSubmit = () => {
 
 .form-group label {
   font-size: 13px;
-  font-weight: 600;
-  color: #374151;
+  font-weight: 800;
+  color: #1a2b34;
 }
 
 .form-group input {
-  padding: 11px 14px;
+  padding: 12px 14px;
+  font-family: inherit;
   font-size: 15px;
-  color: #111827;
-  border: 1px solid #d1d5db;
-  border-radius: 12px;
+  font-weight: 600;
+  color: #1a2b34;
+  background-color: #f6f3ec;
+  border: 1.5px solid #e2dfd7;
+  border-radius: 14px;
   outline: none;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .form-group input:focus {
-  border-color: #111827;
+  border-color: #2c7b96;
+  background-color: #ffffff;
 }
 
 .error-text {
   margin: 0;
   font-size: 13px;
-  color: #dc2626;
+  font-weight: 700;
+  color: #e6487d;
   text-align: center;
 }
 
 .submit-btn {
-  margin-top: 6px;
-  padding: 13px 20px;
+  margin-top: 8px;
+  padding: 14px 20px;
+  font-family: inherit;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 800;
   color: #ffffff;
-  background-color: #111827;
+  background-color: #e6487d;
   border: none;
   border-radius: 999px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  box-shadow: 0 8px 20px rgba(230, 72, 125, 0.28);
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .submit-btn:hover {
-  background-color: #374151;
+  background-color: #d6386d;
+  transform: translateY(-1px);
 }
 </style>
+
